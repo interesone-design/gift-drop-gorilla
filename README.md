@@ -1,4 +1,4 @@
-# GIFT DROP — GorillaCase-inspired Mini App
+[README.md](https://github.com/user-attachments/files/33891138/README.md)[Uploading REA# GIFT DROP — GorillaCase-inspired Mini App
 
 ## Запуск на Windows
 1. Установи Node.js 20+.
@@ -13,3 +13,4 @@
 
 ## Важно
 Это рабочий **демо-интерфейс**: кейсы, баланс и награды условные и хранятся в браузере. Оплата Telegram Stars и выдача настоящих Telegram Gifts не подключены. Для запуска с реальными пользователями нужны HTTPS, проверка Telegram WebApp initData на сервере, база данных, обработка платежей Stars и подтверждённая выдача подарков. Не включай реальные платежи, пока серверная логика не реализована и не протестирована. Проверь применимые законы и правила Telegram для платных случайных наград.
+DME.md…]()
