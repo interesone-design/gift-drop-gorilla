@@ -34,6 +34,53 @@ button{font:inherit;border:0;cursor:pointer;color:white}.wrap{max-width:520px;ma
 @keyframes reelSpin{0%{transform:translateX(0)}100%{transform:translateX(-720px)}}
 .reward-pop{animation:rewardPop .65s cubic-bezier(.2,1.6,.4,1)}
 @keyframes rewardPop{from{transform:scale(.1) rotate(-25deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+
+/* Premium case artwork and opening sequence */
+.case{isolation:isolate;transition:transform .22s,border-color .22s,box-shadow .22s}
+.case:active{transform:scale(.975)}
+.case .art{height:148px;perspective:700px;overflow:hidden;border-radius:15px;background:radial-gradient(ellipse at 50% 62%,#9b4de833,transparent 58%)}
+.case .art:before{content:"";position:absolute;width:128px;height:128px;border-radius:50%;border:1px solid #d8a7ff33;box-shadow:0 0 30px #a855f722,inset 0 0 25px #a855f722;animation:caseOrbit 8s linear infinite}
+.case .art:after{content:"";position:absolute;width:96px;height:96px;border-radius:50%;border:1px dashed #ff7bea55;animation:caseOrbit 12s linear infinite reverse}
+.case .gift-art{font-size:72px;z-index:2;filter:drop-shadow(0 8px 10px #0009) drop-shadow(0 0 18px #d946ef99);animation:caseFloat 2.2s ease-in-out infinite}
+.case:nth-child(2) .gift-art{filter:drop-shadow(0 0 22px #39d9ff99);animation-delay:.3s}
+.case:nth-child(3) .gift-art{filter:drop-shadow(0 0 22px #ffcf5caa);animation-delay:.6s}
+.case:nth-child(4) .gift-art{filter:drop-shadow(0 0 25px #a855f7cc);animation-delay:.9s}
+.case:before{content:"";position:absolute;inset:0;z-index:-1;opacity:0;background:linear-gradient(130deg,#d946ef22,#7c3aed11,#f0abfc22);transition:opacity .2s}
+.case:hover{border-color:#a855f7;box-shadow:0 0 24px #a855f733;transform:translateY(-3px)}
+.case:hover:before{opacity:1}
+@keyframes caseFloat{0%,100%{transform:translateY(2px) rotate(-4deg) scale(1)}50%{transform:translateY(-8px) rotate(4deg) scale(1.06)}}
+@keyframes caseOrbit{to{transform:rotate(360deg)}}
+.case-rarity{position:absolute;top:9px;left:9px;z-index:3;font-size:9px;font-weight:900;letter-spacing:.7px;padding:5px 7px;border-radius:7px;background:#100817cc;border:1px solid #684280;color:#e9c8ff}
+.case:nth-child(2) .case-rarity{color:#8feaff;border-color:#287c9a}
+.case:nth-child(3) .case-rarity{color:#ffe38b;border-color:#96752b}
+.case:nth-child(4) .case-rarity{color:#ff9cf0;border-color:#a7359a}
+.case-shard{position:absolute;z-index:1;font-size:12px;color:#f3baff;opacity:.65;animation:shardDrift 3s ease-in-out infinite}
+@keyframes shardDrift{0%,100%{transform:translateY(7px) rotate(0);opacity:.25}50%{transform:translateY(-12px) rotate(80deg);opacity:.9}}
+/* Full-screen opening sequence */
+.modal.case-modal{align-items:stretch;padding:0;background:#05020cf2}
+.modal.case-modal .modalbox{max-width:none;width:100%;height:100%;border:0;border-radius:0;display:flex;flex-direction:column;justify-content:center;padding:22px;background:radial-gradient(ellipse at center,#35104c 0,#14091e 48%,#05030a 100%);position:relative;overflow:hidden}
+.case-modal .modalbox:before,.case-modal .modalbox:after{content:"";position:absolute;left:50%;top:45%;width:280px;height:280px;border-radius:50%;border:1px solid #d946ef22;transform:translate(-50%,-50%);animation:portalPulse 2.4s ease-out infinite;pointer-events:none}
+.case-modal .modalbox:after{animation-delay:1.2s}
+@keyframes portalPulse{0%{opacity:0;transform:translate(-50%,-50%) scale(.45)}30%{opacity:.8}100%{opacity:0;transform:translate(-50%,-50%) scale(1.45)}}
+.case-modal .eyebrow,.case-modal h2,.case-modal p,.case-modal .reel,.case-modal .modalactions{position:relative;z-index:2}
+.case-modal .eyebrow{margin-bottom:12px}
+.case-modal h2{font-size:25px}
+.case-modal .reel{height:158px;border:1px solid #9250c6;background:#090510dd;box-shadow:0 0 40px #a855f744,inset 0 0 24px #a855f722;margin:24px 0;overflow:hidden;position:relative}
+.case-modal .reel:before{content:"";position:absolute;z-index:3;left:50%;top:0;bottom:0;width:3px;transform:translateX(-50%);background:#ffe18a;box-shadow:0 0 14px #ffdb70}
+.case-modal .reel:after{content:"";position:absolute;z-index:2;inset:0;background:linear-gradient(90deg,#090510 0%,transparent 18%,transparent 82%,#090510 100%);pointer-events:none}
+.case-modal .reel-track span{min-width:100px;height:116px;font-size:52px;border-color:#5d3a75;background:linear-gradient(160deg,#271339,#120a1b);box-shadow:inset 0 0 20px #a855f733,0 0 12px #a855f711}
+.case-modal .modalactions{margin-top:12px}
+.case-modal .modalactions button{min-height:46px}
+.case-modal .reel-track.spinning{animation:reelSpinBetter 4.3s cubic-bezier(.06,.72,.08,1) forwards}
+@keyframes reelSpinBetter{0%{transform:translateX(0)}15%{transform:translateX(-220px)}55%{transform:translateX(-920px)}80%{transform:translateX(-1320px)}100%{transform:translateX(-1500px)}}
+.case-modal .reel-track.winner{animation:winnerGlow .9s ease-in-out infinite alternate}
+@keyframes winnerGlow{to{filter:drop-shadow(0 0 18px #ffdc70);transform:scale(1.04)}}
+.case-win-emoji{font-size:94px;display:inline-block;filter:drop-shadow(0 0 25px #e879f9);animation:winReveal .8s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes winReveal{0%{opacity:0;transform:scale(.1) rotate(-80deg)}65%{opacity:1;transform:scale(1.2) rotate(10deg)}100%{transform:scale(1) rotate(0)}}
+.case-confetti{position:absolute;z-index:1;top:-15px;font-size:20px;animation:confettiFall 2.6s linear forwards;pointer-events:none}
+@keyframes confettiFall{to{transform:translateY(110vh) rotate(720deg);opacity:0}}
+.case-modal .modalbox.won{background:radial-gradient(ellipse at center,#51206b 0,#190a26 48%,#05030a 100%)}
+@media(prefers-reduced-motion:reduce){.case .gift-art,.case .art:before,.case .art:after,.case-modal .reel-track.spinning,.case-modal .modalbox:before,.case-modal .modalbox:after{animation:none!important}}
 </style>
 </head>
 <body>
@@ -43,10 +90,10 @@ button{font:inherit;border:0;cursor:pointer;color:white}.wrap{max-width:520px;ma
 <div class="stats"><div class="stat"><b id="giftCount">0</b><span>Подарков собрано</span></div><div class="stat"><b>4</b><span>Мини-игры</span></div><div class="stat"><b>∞</b><span>Новые попытки</span></div></div>
 <section class="section" id="cases"><div class="section-head"><div><h2>✨ Кейсы</h2><div class="sub">В каждом кейсе — случайная награда</div></div><span class="pill">4 КЕЙСА</span></div>
 <div class="cases">
-<article class="case"><div class="art"><span class="gift-art">🎁</span></div><h3>Starter Box</h3><p>Для первого открытия</p><div class="case-bottom"><span class="price">🪙 50</span><button class="open" onclick="openCase('Starter Box',50)">Открыть</button></div></article>
-<article class="case"><div class="art"><span class="gift-art">💎</span></div><h3>Neon Drop</h3><p>Редкие подарки и бонусы</p><div class="case-bottom"><span class="price">🪙 100</span><button class="open" onclick="openCase('Neon Drop',100)">Открыть</button></div></article>
-<article class="case"><div class="art"><span class="gift-art">👑</span></div><h3>Royal Vault</h3><p>Выше риск — выше награда</p><div class="case-bottom"><span class="price">🪙 175</span><button class="open" onclick="openCase('Royal Vault',175)">Открыть</button></div></article>
-<article class="case"><div class="art"><span class="gift-art">🌌</span></div><h3>Mythic Portal</h3><p>Мифические предметы</p><div class="case-bottom"><span class="price">🪙 250</span><button class="open" onclick="openCase('Mythic Portal',250)">Открыть</button></div></article>
+<article class="case"><div class="art"><span class="case-rarity">COMMON</span><i class="case-shard" style="left:18%;top:24%">✦</i><i class="case-shard" style="right:16%;bottom:22%">✧</i><span class="gift-art">🎁</span></div><h3>Starter Box</h3><p>Для первого открытия</p><div class="case-bottom"><span class="price">🪙 50</span><button class="open" onclick="openCase('Starter Box',50)">Открыть</button></div></article>
+<article class="case"><div class="art"><span class="case-rarity">RARE</span><i class="case-shard" style="left:15%;top:26%">✦</i><i class="case-shard" style="right:14%;bottom:20%">✧</i><span class="gift-art">💎</span></div><h3>Neon Drop</h3><p>Редкие подарки и бонусы</p><div class="case-bottom"><span class="price">🪙 100</span><button class="open" onclick="openCase('Neon Drop',100)">Открыть</button></div></article>
+<article class="case"><div class="art"><span class="case-rarity">EPIC</span><i class="case-shard" style="left:15%;top:26%">✦</i><i class="case-shard" style="right:14%;bottom:20%">✧</i><span class="gift-art">👑</span></div><h3>Royal Vault</h3><p>Выше риск — выше награда</p><div class="case-bottom"><span class="price">🪙 175</span><button class="open" onclick="openCase('Royal Vault',175)">Открыть</button></div></article>
+<article class="case"><div class="art"><span class="case-rarity">MYTHIC</span><i class="case-shard" style="left:15%;top:26%">✦</i><i class="case-shard" style="right:14%;bottom:20%">✧</i><span class="gift-art">🌌</span></div><h3>Mythic Portal</h3><p>Мифические предметы</p><div class="case-bottom"><span class="price">🪙 250</span><button class="open" onclick="openCase('Mythic Portal',250)">Открыть</button></div></article>
 </div></section>
 <section class="section" id="games"><div class="section-head"><div><h2>🎮 Мини-игры</h2><div class="sub">Играй за монеты — чем реже исход, тем выше приз</div></div><span class="pill">4 ИГРЫ</span></div>
 <div class="games">
@@ -82,10 +129,31 @@ const items=[{name:'Роза',emoji:'🌹',value:35,w:45},{name:'Подароч�
 function save(){localStorage.setItem('gd_coins',coins);localStorage.setItem('gd_gifts',JSON.stringify(gifts));localStorage.setItem('gd_recent',JSON.stringify(recent));render()}
 function render(){document.getElementById('coins').textContent=coins;document.getElementById('giftCount').textContent=gifts.length;let h=document.getElementById('history');h.innerHTML=recent.length?recent.slice(0,8).map(x=>`<div class="historyrow"><span class="mini">${x.emoji}</span><div class="desc">${x.title}<small>${x.note}</small></div><strong>${x.amount}</strong></div>`).join(''):'<div class="historyrow">Пока пусто — начни играть!</div>'}
 function weighted(){let r=Math.random()*100,s=0;for(const x of items){s+=x.w;if(r<s)return x}return items[0]}
-function openCase(name,cost){if(coins<cost){toast('Не хватает монет. Сыграй в мини-игру!');return}coins-=cost;save();const item=weighted();const modal=document.getElementById('modal');modal.classList.add('show');document.getElementById('modalTitle').textContent='Открываем '+name+'…';document.getElementById('modalText').textContent='Прокрутка наград — дождись остановки!';const reel=modal.querySelector('.reel');reel.innerHTML='<div class="reel-track" id="reelTrack">'+Array.from({length:18},(_,i)=>{const x=items[(i+Math.floor(Math.random()*items.length))%items.length];return '<span>'+x.emoji+'</span>'}).join('')+'</div>';const track=document.getElementById('reelTrack');void track.offsetWidth;track.classList.add('spinning');setTimeout(()=>{gifts.unshift(item);recent.unshift({emoji:item.emoji,title:'Выигрыш: '+item.name,note:name+' · демо-кейс',amount:'+'+item.value+' 🪙'});coins+=item.value;save();document.getElementById('modalTitle').textContent='Выпало: '+item.name;document.getElementById('modalText').textContent=item.emoji+' Награда оценена в '+item.value+' монет. Это демо-награда.';reel.innerHTML='<span class="reward-pop" style="font-size:64px">'+item.emoji+'</span>'},2900)}
+function openCase(name,cost){
+if(coins<cost){toast('Не хватает монет. Сыграй в мини-игру!');return}
+coins-=cost;save();const item=weighted();const modal=document.getElementById('modal'),box=modal.querySelector('.modalbox');
+modal.classList.add('show');box.classList.add('case-modal');box.classList.remove('won');
+document.getElementById('modalTitle').textContent='Открываем '+name;
+document.getElementById('modalText').textContent='Лента ускоряется… удача решит всё!';
+const actions=modal.querySelector('.modalactions');actions.style.display='none';
+const reel=modal.querySelector('.reel');
+const filler=Array.from({length:24},()=>items[Math.floor(Math.random()*items.length)]);
+filler[21]=item;
+reel.innerHTML='<div class="reel-track" id="reelTrack">'+filler.map(x=>'<span>'+x.emoji+'</span>').join('')+'</div>';
+const track=document.getElementById('reelTrack');void track.offsetWidth;track.classList.add('spinning');
+const particles=['✦','✧','✨','◆','★'];
+for(let i=0;i<24;i++){const part=document.createElement('span');part.className='case-confetti';part.textContent=particles[Math.floor(Math.random()*particles.length)];part.style.left=Math.floor(Math.random()*100)+'%';part.style.animationDelay=(Math.random()*.8)+'s';part.style.color=['#f0abfc','#facc15','#c084fc','#67e8f9'][i%4];box.appendChild(part)}
+setTimeout(()=>{
+gifts.unshift(item);recent.unshift({emoji:item.emoji,title:'Выигрыш: '+item.name,note:name+' · демо-кейс',amount:'+'+item.value+' 🪙'});coins+=item.value;save();
+box.classList.add('won');document.getElementById('modalTitle').textContent='ТВОЙ ВЫИГРЫШ';
+document.getElementById('modalText').textContent=item.name+' · '+item.value+' монет зачислено в демо-баланс';
+reel.innerHTML='<span class="case-win-emoji">'+item.emoji+'</span>';actions.style.display='flex';
+actions.querySelector('.secondary').textContent='Закрыть';actions.querySelector('.primary').textContent='Забрать награду';
+},4400);
+}
 function playGame(type){const conf={coin:{cost:20,chance:.5,mult:1.8,name:'Монетка'},target:{cost:15,chance:.2,mult:4,name:'Точный бросок'},dice:{cost:10,chance:1/6,mult:5,name:'Кубик удачи'},star:{cost:5,chance:.05,mult:10,name:'Звёздный рывок'}}[type];if(coins<conf.cost){toast('Не хватает монет для ставки!');return}coins-=conf.cost;const win=Math.random()<conf.chance;let gain=win?Math.floor(conf.cost*conf.mult):0;coins+=gain;const emoji=win?'✨':'🫥';recent.unshift({emoji,title:conf.name+(win?' — победа!':' — не повезло'),note:win?'Ты выиграл в демо-игре':'Попробуй ещё раз',amount:(win?'+'+gain:'−'+conf.cost)+' 🪙'});save();showModal(win?'🎉 Победа!':'😅 В этот раз мимо',win?`Ты выиграл ${gain} монет! Баланс: ${coins}.`:`Ставка ${conf.cost} монет потеряна в демо-режиме. Баланс: ${coins}.`)}
 function showModal(t,p){document.getElementById('modalTitle').textContent=t;document.getElementById('modalText').textContent=p;document.getElementById('modal').classList.add('show')}
-function closeModal(){document.getElementById('modal').classList.remove('show')}
+function closeModal(){const m=document.getElementById('modal');m.classList.remove('show');m.querySelector('.modalbox').classList.remove('case-modal','won');m.querySelector('.modalactions').style.display='flex';m.querySelectorAll('.case-confetti').forEach(x=>x.remove())}
 function toast(t){let el=document.getElementById('toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2200)}
 function scrollToId(id){document.getElementById(id).scrollIntoView({behavior:'smooth',block:'start'})}
 function navTo(id,btn){document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');scrollToId(id)}
