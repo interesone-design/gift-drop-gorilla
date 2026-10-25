@@ -148,21 +148,56 @@ html{background:#080a0e}body{background:radial-gradient(ellipse at 50% -12%,#243
 .gift-image{width:92px;height:92px;object-fit:contain;position:relative;z-index:2;animation:caseFloat 2.2s ease-in-out infinite;filter:drop-shadow(0 12px 18px #0008)!important}.gift .gift-photo{width:54px;height:54px;object-fit:contain;display:block;margin:0 auto 7px;filter:drop-shadow(0 5px 12px #0007)}
 @media(max-width:380px){.wrap{padding-left:12px;padding-right:12px}.hero{padding:20px 17px;min-height:235px}.hero-art{font-size:75px;right:6px;bottom:17px;opacity:.65}.hero h1{font-size:29px}.case{padding:9px}.case .art{height:120px}.case .gift-art{font-size:60px}.case-bottom{align-items:center}.open{padding:8px 9px}}
 
+
+/* Multi-page app navigation */
+.page-section{display:none!important;animation:pageIn .22s ease both}
+.page-section.active{display:block!important}
+.home-page{display:none;animation:pageIn .22s ease both}
+.home-page.active{display:block}
+@keyframes pageIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.home-choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0 24px}
+.home-choice{min-height:156px;position:relative;overflow:hidden;text-align:left;border:1px solid #2b353c!important;border-radius:20px;padding:16px!important;background:linear-gradient(145deg,#192127,#101519)!important;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 12px 30px #0002;transition:transform .2s,border-color .2s}
+.home-choice:active{transform:scale(.98)}
+.home-choice .choice-art{font-size:39px;filter:drop-shadow(0 8px 14px #0008);align-self:flex-end;line-height:1}
+.home-choice .choice-kicker{font-size:9px;letter-spacing:1.5px;color:#a9b5bd;font-weight:900}
+.home-choice strong{display:block;font-size:17px;letter-spacing:-.5px;margin-top:7px;color:#f0f4f5}
+.home-choice small{display:block;font-size:10px;line-height:1.45;color:#8f9ca5;margin-top:5px;max-width:140px}
+.home-choice .choice-arrow{position:absolute;right:13px;top:13px;color:#c6ff78;font-size:18px}
+.home-choice.games-choice{background:radial-gradient(ellipse at 100% 0,#34492c55,transparent 55%),linear-gradient(145deg,#19231b,#101519)!important}
+.home-choice.cases-choice{background:radial-gradient(ellipse at 100% 0,#baff5819,transparent 55%),linear-gradient(145deg,#1a2227,#101519)!important}
+.home-welcome{font-size:12px;color:#8e9aa5;line-height:1.6;margin:0 0 4px}
+.page-heading{margin:12px 0 20px}
+.page-heading .eyebrow{color:#c6ff78;font-size:9px;letter-spacing:1.8px}
+.page-heading h1{font-size:27px;letter-spacing:-1px;margin:8px 0 5px;color:#f0f4f5}
+.page-heading p{font-size:11px;color:#8d99a4;line-height:1.5;margin:0}
+.bottom{padding-left:8px;padding-right:8px}
+.nav{grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
+.nav button{font-size:9px;min-width:0;padding:7px 2px}
+.nav button span{font-size:19px}
+@media(max-width:360px){.home-choice{padding:12px!important;min-height:148px}.home-choice strong{font-size:15px}.nav button{font-size:8px}}
+
 </style>
 </head>
 <body>
 <div class="wrap">
 <header class="top"><div class="brand"><div class="logo">🎁</div><div>GIFT DROP <span style="color:#c879ff">GORILLA</span></div></div><div class="balance">🪙 <span id="coins">250</span></div></header>
-<section class="hero"><div class="eyebrow">GIFT DROP • SEASON 01</div><h1>ОТКРЫВАЙ.<br>ИГРАЙ. ВЫИГРЫВАЙ.</h1><p>Собирай коллекцию подарков и испытывай удачу в мини-играх.</p><button class="cta" onclick="scrollToId('cases')">Выбрать кейс ↘</button><div class="hero-art">🎁</div></section>
-<div class="stats"><div class="stat"><b id="giftCount">0</b><span>Подарков собрано</span></div><div class="stat"><b>4</b><span>Мини-игры</span></div><div class="stat"><b>∞</b><span>Новые попытки</span></div></div>
-<section class="section" id="cases"><div class="section-head"><div><h2>✨ Кейсы</h2><div class="sub">В каждом кейсе — случайная награда</div></div><span class="pill">4 КЕЙСА</span></div>
+<div class="home-page active" id="page-home">
+<section class="hero"><div class="eyebrow">GIFT DROP • SEASON 01</div><h1>ТВОЙ МИР<br>ПОДАРКОВ.</h1><p>Открывай кейсы, собирай коллекцию и пробуй игровые режимы.</p><button class="cta" onclick="navTo('cases',document.querySelector('[data-nav="cases"]'))">Начать ↗</button><div class="hero-art">🎁</div></section>
+<p class="home-welcome">С чего начнём?</p>
+<div class="home-choice-grid">
+<button class="home-choice cases-choice" onclick="navTo('cases',document.querySelector('[data-nav="cases"]'))"><span class="choice-arrow">↗</span><div><div class="choice-kicker">ОТКРЫВАЙ</div><strong>Выбрать кейс</strong><small>Найди свой следующий редкий подарок</small></div><span class="choice-art">🎁</span></button>
+<button class="home-choice games-choice" onclick="navTo('games',document.querySelector('[data-nav="games"]'))"><span class="choice-arrow">↗</span><div><div class="choice-kicker">ИГРАЙ</div><strong>Играть</strong><small>Aviator, Upgrade и Mines</small></div><span class="choice-art">🎮</span></button>
+</div>
+<div class="stats"><div class="stat"><b id="giftCount">0</b><span>Подарков собрано</span></div><div class="stat"><b>3</b><span>Игровых режима</span></div><div class="stat"><b>∞</b><span>Новые попытки</span></div></div>
+</div>
+<section class="section page-section" data-page="cases" id="cases"><div class="page-heading"><div class="eyebrow">GIFT DROP / CASES</div><h1>Выбери свой кейс</h1><p>Четыре коллекции. Один следующий дроп.</p></div><div class="section-head"><div><h2>✨ Кейсы</h2><div class="sub">В каждом кейсе — случайная награда</div></div><span class="pill">4 КЕЙСА</span></div>
 <div class="cases">
 <article class="case"><div class="art"><span class="case-rarity">COMMON</span><i class="case-shard" style="left:18%;top:24%">✦</i><i class="case-shard" style="right:16%;bottom:22%">✧</i><span class="gift-art">🎁</span></div><h3>Starter Box</h3><p>Для первого открытия</p><div class="case-bottom"><span class="price">🪙 50</span><button class="open" onclick="openCase('Starter Box',50)">Открыть</button></div></article>
 <article class="case"><div class="art"><span class="case-rarity">RARE</span><i class="case-shard" style="left:15%;top:26%">✦</i><i class="case-shard" style="right:14%;bottom:20%">✧</i><span class="gift-art">💎</span></div><h3>Neon Drop</h3><p>Редкие подарки и бонусы</p><div class="case-bottom"><span class="price">🪙 100</span><button class="open" onclick="openCase('Neon Drop',100)">Открыть</button></div></article>
 <article class="case"><div class="art"><span class="case-rarity">EPIC</span><i class="case-shard" style="left:15%;top:26%">✦</i><i class="case-shard" style="right:14%;bottom:20%">✧</i><span class="gift-art">👑</span></div><h3>Royal Vault</h3><p>Выше риск — выше награда</p><div class="case-bottom"><span class="price">🪙 175</span><button class="open" onclick="openCase('Royal Vault',175)">Открыть</button></div></article>
 <article class="case"><div class="art"><span class="case-rarity">MYTHIC</span><i class="case-shard" style="left:15%;top:26%">✦</i><i class="case-shard" style="right:14%;bottom:20%">✧</i><span class="gift-art">🌌</span></div><h3>Mythic Portal</h3><p>Мифические предметы</p><div class="case-bottom"><span class="price">🪙 250</span><button class="open" onclick="openCase('Mythic Portal',250)">Открыть</button></div></article>
 </div></section>
-<section class="section" id="games"><div class="section-head"><div><h2>🎮 Arcade Zone</h2><div class="sub">Анимационные мини-игры · демо-монеты</div></div><span class="pill">3 ИГРЫ</span></div>
+<section class="section page-section" data-page="games" id="games"><div class="page-heading"><div class="eyebrow">GIFT DROP / ARCADE</div><h1>Игровая зона</h1><p>Выбери режим и испытай удачу.</p></div><div class="section-head"><div><h2>🎮 Arcade Zone</h2><div class="sub">Анимационные мини-игры · демо-монеты</div></div><span class="pill">3 ИГРЫ</span></div>
 <div class="games">
 <div class="game"><div class="gameicon">✈️</div><div class="gamebody"><h3>Aviator · Crash</h3><p>Множитель растёт — забери выигрыш до краша.</p><div class="gamefoot"><span class="reward">Риск / тайминг</span></div></div><button class="play" onclick="openArcade('aviator')">Играть</button></div>
 <div class="game"><div class="gameicon">⚡</div><div class="gamebody"><h3>Upgrade</h3><p>Прокачай предмет: чем выше цель, тем ниже шанс.</p><div class="gamefoot"><span class="reward">До x5 к стоимости</span></div></div><button class="play" onclick="openArcade('upgrade')">Играть</button></div>
@@ -173,7 +208,7 @@ html{background:#080a0e}body{background:radial-gradient(ellipse at 50% -12%,#243
 <div class="arcade-panel" id="arcade-upgrade"><div class="arcade-title">⚡ Upgrade Lab</div><div class="arcade-muted">Выбери цель улучшения и попробуй повысить стоимость предмета.</div><div class="upgrade-wheel" id="upgradeWheel"><span id="upgradeEmoji">🎁</span></div><div class="arcade-stats"><span>Предмет: <b id="upgradeItem">🎁 100</b></span><span>Шанс: <b id="upgradeChance">45%</b></span><span>Цель: <b id="upgradeTarget">x2</b></span></div><div class="arcade-row" style="margin-top:10px"><button class="arcade-action" onclick="setUpgrade(1.5)">x1.5</button><button class="arcade-action" onclick="setUpgrade(2)">x2</button><button class="arcade-action" onclick="setUpgrade(3)">x3</button><button class="arcade-action" onclick="setUpgrade(5)">x5</button></div><div class="arcade-row"><input class="arcade-input" id="upgradeBet" type="number" min="1" max="100000" value="20" style="max-width:120px" aria-label="Ставка Upgrade"><button class="arcade-action green" id="upgradeGo" onclick="runUpgrade()">⚡ Улучшить</button></div><div class="arcade-result" id="upgradeResult">Победа повышает предмет в выбранное число раз.</div></div>
 <div class="arcade-panel" id="arcade-mines"><div class="arcade-title">💣 Mines Field</div><div class="arcade-muted">Открывай клетки. Нашёл мину — раунд закончен. Забирай монеты в любой момент.</div><div class="arcade-row"><label style="font-size:11px;color:#c9b6d9">Мин: <select id="mineCount" class="arcade-input" style="width:80px;padding:8px"><option>3</option><option selected>5</option><option>8</option><option>10</option></select></label><label style="font-size:11px;color:#c9b6d9">Ставка: <input class="arcade-input" id="mineBet" type="number" min="1" max="100000" value="20" style="width:90px;padding:8px"></label><button class="arcade-action" id="mineStart" onclick="startMines()">Начать</button></div><div class="arcade-stats"><span>Открыто: <b id="mineOpened">0</b></span><span>Множитель: <b id="mineMult">1.00x</b></span><span>Выигрыш: <b id="mineWin">0</b></span></div><div class="mine-grid" id="mineGrid"></div><div class="arcade-row"><button class="arcade-action green" id="mineCash" onclick="cashMines()" disabled>💰 Забрать выигрыш</button></div><div class="arcade-result" id="mineResult">Начни раунд, чтобы расставить мины.</div></div>
 </section>
-<section class="section" id="gifts"><div class="section-head"><div><h2>🎁 Коллекция подарков</h2><div class="sub">Иллюстрации-плейсхолдеры в стиле Telegram Gifts</div></div><span class="pill">РАЗНАЯ РЕДКОСТЬ</span></div>
+<section class="section page-section" data-page="gifts" id="gifts"><div class="page-heading"><div class="eyebrow">GIFT DROP / COLLECTION</div><h1>Подарки</h1><p>Каталог доступных предметов и редкости.</p></div><div class="section-head"><div><h2>🎁 Коллекция подарков</h2><div class="sub">Иллюстрации-плейсхолдеры в стиле Telegram Gifts</div></div><span class="pill">РАЗНАЯ РЕДКОСТЬ</span></div>
 <div class="giftgrid">
 <div class="gift"><span class="emoji">🌹</span><b>Роза</b><small>🪙 35</small><span class="rarity">Обычный · 45%</span></div>
 <div class="gift"><span class="emoji">🎁</span><b>Подарочная коробка</b><small>🪙 80</small><span class="rarity">Необычный · 30%</span></div>
@@ -182,10 +217,10 @@ html{background:#080a0e}body{background:radial-gradient(ellipse at 50% -12%,#243
 <div class="gift"><span class="emoji">🚀</span><b>Ракета</b><small>🪙 800</small><span class="rarity">Легендарный · 2.5%</span></div>
 <div class="gift"><span class="emoji">💎</span><b>Алмаз</b><small>🪙 2500</small><span class="rarity">Мифический · 0.5%</span></div>
 </div></section>
-<section class="section" id="inventory"><div class="section-head"><div><h2>🎒 Инвентарь</h2><div class="sub">Твои последние выигрыши</div></div></div><div class="history" id="history"><div class="historyrow"><span class="mini">🎁</span><div class="desc">Добро пожаловать!<small>Открой первый кейс или сыграй в мини-игру.</small></div><strong>+250 🪙</strong></div></div></section>
+<section class="section page-section" data-page="inventory" id="inventory"><div class="page-heading"><div class="eyebrow">GIFT DROP / INVENTORY</div><h1>Инвентарь</h1><p>Здесь сохраняются твои выигрыши и история.</p></div><div class="section-head"><div><h2>🎒 Инвентарь</h2><div class="sub">Твои последние выигрыши</div></div></div><div class="history" id="history"><div class="historyrow"><span class="mini">🎁</span><div class="desc">Добро пожаловать!<small>Открой первый кейс или сыграй в мини-игру.</small></div><strong>+250 🪙</strong></div></div></section>
 <p class="smallnote">Демо-режим: монеты, вероятности и выигрыши учебные, не имеют денежной стоимости. Это не реальные Telegram-подарки и не платёжная система.</p>
 </div>
-<nav class="bottom"><div class="nav"><button class="active" onclick="navTo('cases',this)"><span>⌂</span>Главная</button><button onclick="navTo('inventory',this)"><span>🎒</span>Инвентарь</button><button onclick="navTo('gifts',this)"><span>🎁</span>Подарки</button><button onclick="navTo('games',this)"><span>🎮</span>Игры</button></div></nav>
+<nav class="bottom"><div class="nav"><button class="active" data-nav="home" onclick="navTo('home',this)"><span>⌂</span>Главная</button><button data-nav="cases" onclick="navTo('cases',this)"><span>▣</span>Кейсы</button><button data-nav="games" onclick="navTo('games',this)"><span>🎮</span>Игры</button><button data-nav="gifts" onclick="navTo('gifts',this)"><span>🎁</span>Подарки</button><button data-nav="inventory" onclick="navTo('inventory',this)"><span>🎒</span>Инвентарь</button></div></nav>
 <div class="modal" id="modal"><div class="modalbox"><div class="eyebrow">GIFT DROP</div><h2 id="modalTitle">Награда</h2><div class="reel"><span>🎁</span><span>💎</span><span>🌹</span></div><p id="modalText">Удачи!</p><div class="modalactions"><button class="secondary" onclick="closeModal()">Закрыть</button><button class="primary" onclick="closeModal()">Продолжить</button></div></div></div>
 <div class="toast" id="toast"></div>
 <script>
@@ -230,7 +265,14 @@ function showModal(t,p){document.getElementById('modalTitle').textContent=t;docu
 function closeModal(){const m=document.getElementById('modal');m.classList.remove('show');m.querySelector('.modalbox').classList.remove('case-modal','won');m.querySelector('.modalactions').style.display='flex';m.querySelectorAll('.case-confetti').forEach(x=>x.remove())}
 function toast(t){let el=document.getElementById('toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2200)}
 function scrollToId(id){document.getElementById(id).scrollIntoView({behavior:'smooth',block:'start'})}
-function navTo(id,btn){document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');scrollToId(id)}
+function navTo(id,btn){
+ const home=document.getElementById('page-home');
+ if(home)home.classList.toggle('active',id==='home');
+ document.querySelectorAll('.page-section').forEach(s=>s.classList.toggle('active',s.dataset.page===id));
+ document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.nav===id));
+ window.scrollTo({top:0,behavior:'smooth'});
+ if(id==='games'&&!document.querySelector('.arcade-panel.active')){const p=document.getElementById('arcade-aviator');p?.classList.add('active')}
+}
 
 function startGame(type){document.querySelectorAll('.game-stage').forEach(s=>s.classList.remove('active'));const el=document.getElementById('stage-'+type);el.classList.add('active');el.scrollIntoView({behavior:'smooth',block:'center'});}
 function charge(cost){if(coins<cost){toast('Не хватает монет для ставки!');return false}coins-=cost;save();return true}
@@ -255,5 +297,7 @@ function revealMine(i,btn){if(!mineState?.active||mineState.opened.has(i))return
 function cashMines(){if(!mineState?.active||mineState.opened.size===0)return;const gain=Math.floor(mineState.bet*mineState.mult);coins+=gain;mineState.active=false;document.getElementById('mineCash').disabled=true;document.getElementById('mineStart').disabled=false;document.getElementById('mineResult').textContent=`Забрал ${gain} монет на ${mineState.mult.toFixed(2)}x!`;recordGame('Mines — cash out','💎',`${mineState.opened.size} безопасных клеток`,`+${gain} 🪙`);save()}
 
 render();
+// Start on the landing page; every section is a separate in-app screen.
+navTo('home',document.querySelector('[data-nav="home"]'));
 </script>
 </body></html>
