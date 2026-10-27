@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+  <meta name="theme-color" content="#08070d">
+  <title>Gift Drop Gorilla</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <button class="brand" type="button" data-action="open-profile" aria-label="Профиль">
+      <span class="brand-mark" aria-hidden="true">🦍</span>
+      <span class="brand-text">GIFT<b>DROP</b></span>
+    </button>
+    <div class="topbar-right">
+      <span class="balance" id="balanceChip" aria-live="polite"><i aria-hidden="true">💎</i><b id="balanceValue">—</b><small>TON</small></span>
+      <button class="cta-gold cta-top" type="button" data-action="open-topup">Пополнить</button>
+    </div>
+  </header>
+
+  <div class="ticker" aria-label="Живые выигрыши">
+    <div class="ticker-label" aria-hidden="true"><i></i>LIVE</div>
+    <div class="ticker-viewport"><div class="ticker-track" id="tickerTrack"></div></div>
+  </div>
+
+  <main class="pages" id="pages">
+
+    <section class="page is-active" data-page="home">
+      <div class="hero">
+        <div class="hero-glow" aria-hidden="true"></div>
+        <div class="hero-kicker">Демо · внутренняя валюта TON</div>
+        <div class="hero-prize"><span id="wageredValue">—</span><small>TON</small> оборот игроками</div>
+        <div class="hero-meta"><b id="playersValue">—</b> аккаунтов на сервере</div>
+        <button class="cta-gold" type="button" data-nav="cases">Открыть кейсы</button>
+      </div>
+
+      <h2 class="section-title">Игры<span class="section-note">5 режимов · дем-баланс</span></h2>
+      <div class="games-grid">
+        <button class="game-tile game-aviator" type="button" data-game="aviator">
+          <span class="tile-emoji" aria-hidden="true">✈️</span><span class="tile-name">Aviator</span><span class="tile-sub">краш · авто-кэш</span>
+        </button>
+        <button class="game-tile game-mines" type="button" data-game="mines">
+          <span class="tile-emoji" aria-hidden="true">💣</span><span class="tile-name">Mines</span><span class="tile-sub">поле 5×5</span>
+        </button>
+        <button class="game-tile game-upgrade" type="button" data-game="upgrade">
+          <span class="tile-emoji" aria-hidden="true">⚡</span><span class="tile-name">Upgrade</span><span class="tile-sub">улучши подарок</span>
+        </button>
+        <button class="game-tile game-arena" type="button" data-game="arena">
+          <span class="tile-emoji" aria-hidden="true">🏟️</span><span class="tile-name">Арена</span><span class="tile-sub">2–4 игрока</span>
+        </button>
+        <button class="game-tile game-chicken" type="button" data-game="chicken">
+          <span class="tile-emoji" aria-hidden="true">🐔</span><span class="tile-name">Курочка</span><span class="tile-sub">перебеги дорогу</span>
+        </button>
+        <button class="game-tile game-gifts" type="button" data-nav="gifts">
+          <span class="tile-emoji" aria-hidden="true">🎁</span><span class="tile-name">Подарки</span><span class="tile-sub">каталог ценностей</span>
+        </button>
+      </div>
+
+      <h2 class="section-title">Кейсы<span class="section-note"><button class="link" type="button" data-nav="cases">все 10 →</button></span></h2>
+      <div class="strip" id="caseStrip"></div>
+
+      <h2 class="section-title">Лидеры<span class="section-note"><button class="link" type="button" data-nav="leaders">таблица →</button></span></h2>
+      <div class="mini-leaders" id="leadersMini"></div>
+    </section>
+
+    <section class="page" data-page="cases">
+      <h1 class="page-title">Кейсы</h1>
+      <p class="page-sub">Чем дороже кейс — тем выше награда. Шансы на топ всегда маленькие и опубликованы.</p>
+      <div class="cases-grid" id="casesGrid"></div>
+    </section>
+
+    <section class="page" data-page="gifts">
+      <h1 class="page-title">Подарки</h1>
+      <div class="filters" id="giftFilters">
+        <button class="chip is-active" type="button" data-filter="all">Все</button>
+        <button class="chip" type="button" data-filter="common">Common</button>
+        <button class="chip" type="button" data-filter="rare">Rare</button>
+        <button class="chip" type="button" data-filter="epic">Epic</button>
+        <button class="chip" type="button" data-filter="legend">Legend</button>
+        <button class="chip" type="button" data-filter="mythic">Mythic</button>
+      </div>
+      <div class="gifts-grid" id="giftsGrid"></div>
+    </section>
+
+    <section class="page" data-page="inventory">
+      <h1 class="page-title">Инвентарь</h1>
+      <p class="page-sub">Подарок можно продать, улучшить через Upgrade или поставить на Арену.</p>
+      <div class="inv-summary" id="invSummary"></div>
+      <div class="inv-grid" id="inventoryGrid"></div>
+      <div class="empty" id="inventoryEmpty" hidden>Пока пусто. Открой первый кейс →</div>
+      <h2 class="section-title">История</h2>
+      <div class="history" id="historyList"></div>
+    </section>
+
+    <section class="page" data-page="leaders">
+      <h1 class="page-title">Лидеры</h1>
+      <p class="page-sub">Общий рейтинг по игровому балансу TON. Цифры считает сервер, на клиенте их change нельзя.</p>
+      <div class="podium" id="podium"></div>
+      <div class="leaders-list" id="leadersList"></div>
+      <button class="ghost" type="button" data-action="reload-leaders">Обновить таблицу</button>
+    </section>
+
+    <section class="page" data-page="earn">
+      <h1 class="page-title">Заработок</h1>
+      <p class="page-sub">Друзья и задания — единственный способ поднять баланс без кейсов.</p>
+      <div class="earn-stats" id="earnStats"></div>
+
+      <div class="card">
+        <h3 class="card-title">👥 Приглашай друзей</h3>
+        <p class="card-note" id="friendProgress">+0.50 TON за друга · вывод откроется после 5</p>
+        <div class="invite-row">
+          <code class="invite-link" id="inviteLink">—</code>
+          <button class="tiny" type="button" data-action="copy-invite">Копировать</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">Задания</h3>
+        <div class="tasks" id="taskList"></div>
+      </div>
+
+      <button class="cta-gold cta-wide" type="button" data-action="open-withdraw">
+        <span>Вывести TON</span><small id="withdrawLock">после 5 друзей</small>
+      </button>
+    </section>
+  </main>
+
+  <div class="game-shell" id="gameShell" hidden>
+    <div class="game-head">
+      <button class="back" type="button" data-action="close-game">← Игры</button>
+      <span class="demo-flag">демо · без реальных денег</span>
+    </div>
+    <div class="game-tabs" id="gameTabs">
+      <button class="gtab is-active" type="button" data-game="aviator">✈️ Aviator</button>
+      <button class="gtab" type="button" data-game="mines">💣 Mines</button>
+      <button class="gtab" type="button" data-game="upgrade">⚡ Upgrade</button>
+      <button class="gtab" type="button" data-game="arena">🏟️ Арена</button>
+      <button class="gtab" type="button" data-game="chicken">🐔 Курочка</button>
+    </div>
+
+    <section class="gpanel is-active" data-panel="aviator">
+      <div class="crash-box">
+        <svg class="crash-plot" viewBox="0 0 300 140" preserveAspectRatio="none" aria-hidden="true">
+          <path id="crashPath" d=""></path>
+        </svg>
+        <span class="crash-plane" id="crashPlane" aria-hidden="true">✈️</span>
+        <div class="crash-value" id="crashValue">1.00<span>x</span></div>
+        <div class="crash-state" id="crashState">Сделай ставку и взлетай</div>
+      </div>
+      <div class="crash-history" id="crashHistory"></div>
+      <div class="bet-row">
+        <label class="bet">Ставка, TON<input id="aviatorBet" type="number" min="0.10" step="0.10" value="1.00" inputmode="decimal"></label>
+        <div class="bet-quick"><button class="tiny" type="button" data-bet-for="aviatorBet" data-bet="1">1</button><button class="tiny" type="button" data-bet-for="aviatorBet" data-bet="5">5</button><button class="tiny" type="button" data-bet-for="aviatorBet" data-bet="max">max</button></div>
+      </div>
+      <div class="btn-row">
+        <button class="cta-gold" type="button" data-action="aviator-start" id="aviatorStart">Взлёт</button>
+        <button class="cta-green" type="button" data-action="aviator-cash" id="aviatorCash" hidden>Забрать</button>
+      </div>
+      <p class="fair-note" id="aviatorFair"></p>
+    </section>
+
+    <section class="gpanel" data-panel="mines">
+      <div class="mines-top">
+        <div><span class="kpi-label">Множитель</span><b class="kpi" id="minesMult">1.00x</b></div>
+        <div><span class="kpi-label">Выплата</span><b class="kpi" id="minesPayout">0.00</b></div>
+      </div>
+      <div class="grid5" id="minesGrid"></div>
+      <div class="bet-row">
+        <label class="bet">Ставка, TON<input id="minesBet" type="number" min="0.10" step="0.10" value="1.00" inputmode="decimal"></label>
+        <div class="field">
+          <span class="kpi-label">Мины</span>
+          <div class="segmented" id="minesOptions"></div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="cta-gold" type="button" data-action="mines-start" id="minesStart">Играть</button>
+        <button class="cta-green" type="button" data-action="mines-cash" id="minesCash" hidden>Забрать</button>
+      </div>
+      <p class="fair-note" id="minesFair"></p>
+    </section>
+
+    <section class="gpanel" data-panel="upgrade">
+      <div class="pick-row">
+        <span class="kpi-label">Что улучшаем</span>
+        <div class="picker" id="upgradePick"></div>
+      </div>
+      <div class="segmented" id="upgradeRisks"></div>
+      <div class="up-line-wrap">
+        <div class="up-pointer" aria-hidden="true">▼</div>
+        <div class="up-viewport">
+          <div class="up-line" id="upgradeLine"></div>
+        </div>
+      </div>
+      <div class="up-info" id="upgradeInfo"></div>
+      <button class="cta-gold cta-wide" type="button" data-action="upgrade-spin" id="upgradeSpin">Крутить апгрейд</button>
+      <p class="fair-note" id="upgradeFair"></p>
+    </section>
+
+    <section class="gpanel" data-panel="arena">
+      <div class="segmented" id="arenaSize"></div>
+      <div class="pick-row">
+        <span class="kpi-label">Ставим подарок</span>
+        <div class="picker" id="arenaPick"></div>
+      </div>
+      <div class="arena-stage">
+        <div class="arena-wheel" id="arenaWheel"></div>
+        <div class="arena-orbit" id="arenaOrbit"><span class="arena-ball" aria-hidden="true"></span></div>
+        <div class="arena-center" id="arenaCenter">выбери подарок</div>
+      </div>
+      <div class="arena-seats" id="arenaSeats"></div>
+      <button class="cta-gold cta-wide" type="button" data-action="arena-join" id="arenaJoin">В бой</button>
+      <p class="fair-note" id="arenaFair"></p>
+    </section>
+
+    <section class="gpanel" data-panel="chicken">
+      <div class="chicken-stage">
+        <div class="chicken-road" id="chickenRoad"><span class="chicken-hen" id="chickenHen" aria-hidden="true">🐔</span></div>
+        <div class="chicken-readout"><b id="chickenMult">1.00x</b><span id="chickenState">прыгни, чтобы начать</span></div>
+      </div>
+      <div class="bet-row">
+        <label class="bet">Ставка, TON<input id="chickenBet" type="number" min="0.10" step="0.10" value="1.00" inputmode="decimal"></label>
+        <div class="chicken-ladder" id="chickenLadder"></div>
+      </div>
+      <div class="btn-row">
+        <button class="cta-gold" type="button" data-action="chicken-start" id="chickenStart">Беги</button>
+        <button class="cta-gold" type="button" data-action="chicken-hop" id="chickenHop" hidden>Прыжок</button>
+        <button class="cta-green" type="button" data-action="chicken-cash" id="chickenCash" hidden>Забрать</button>
+      </div>
+      <p class="fair-note" id="chickenFair"></p>
+    </section>
+  </div>
+
+  <nav class="tabbar" id="tabbar">
+    <button class="tab is-active" type="button" data-nav="home"><i aria-hidden="true">🎮</i><span>Игры</span></button>
+    <button class="tab" type="button" data-nav="cases"><i aria-hidden="true">🎁</i><span>Кейсы</span></button>
+    <button class="tab" type="button" data-nav="gifts"><i aria-hidden="true">💎</i><span>Подарки</span></button>
+    <button class="tab" type="button" data-nav="inventory"><i aria-hidden="true">🎒</i><span>Инвентарь</span></button>
+    <button class="tab" type="button" data-nav="leaders"><i aria-hidden="true">👑</i><span>Лидеры</span></button>
+    <button class="tab" type="button" data-nav="earn"><i aria-hidden="true">💰</i><span>Заработок</span></button>
+  </nav>
+
+  <div class="scrim" id="caseModal" hidden>
+    <div class="sheet sheet-case" role="dialog" aria-modal="true" aria-label="Открытие кейса">
+      <button class="sheet-close" type="button" data-action="close-modal" aria-label="Закрыть">✕</button>
+      <h3 id="caseModalTitle">Кейс</h3>
+      <div class="reel-wrap"><div class="reel-marker" aria-hidden="true"></div><div class="reel" id="caseReel"></div></div>
+      <div class="case-status" id="caseStatus">Крутим…</div>
+      <div class="btn-row">
+        <button class="ghost" type="button" data-action="case-again" id="caseAgain">Ещё раз</button>
+        <button class="cta-gold" type="button" data-action="close-modal" id="caseTake">Забрать</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="scrim" id="topupModal" hidden>
+    <div class="sheet sheet-money" role="dialog" aria-modal="true" aria-label="Пополнение и вывод">
+      <button class="sheet-close" type="button" data-action="close-modal" aria-label="Закрыть">✕</button>
+      <div class="money-tabs">
+        <button class="mtab is-active" type="button" data-topup-tab="topup">Пополнить</button>
+        <button class="mtab" type="button" data-topup-tab="withdraw">Вывести</button>
+      </div>
+      <p class="demo-note">Демо-режим: платёжный шлюз не подключён, деньги не списываются и не переводятся.</p>
+
+      <div data-money-pane="topup">
+        <div class="methods" id="topupMethods"></div>
+        <div class="amounts" id="topupAmounts"></div>
+        <label class="bet">Своя сумма<input id="topupAmount" type="number" min="1" step="1" inputmode="numeric"></label>
+        <div class="rate-line" id="topupRate"></div>
+        <div class="cap-line" id="topupCap"></div>
+        <button class="cta-gold cta-wide" type="button" data-action="submit-topup" id="topupSubmit">Пополнить демо-баланс</button>
+      </div>
+
+      <div data-money-pane="withdraw" hidden>
+        <div class="withdraw-lock" id="withdrawLockBox"></div>
+        <div class="withdraw-form" id="withdrawForm" hidden>
+          <label class="bet">Сумма, TON<input id="withdrawAmount" type="number" min="10" step="1" inputmode="decimal"></label>
+          <label class="bet">TON-адрес<input id="withdrawAddress" type="text" placeholder="UQ…" autocomplete="off" spellcheck="false"></label>
+          <div class="rate-line" id="withdrawFee"></div>
+          <button class="cta-green cta-wide" type="button" data-action="submit-withdraw">Создать демо-заявку</button>
+        </div>
+        <div class="withdraw-list" id="withdrawList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scrim" id="itemModal" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-label="Подарок">
+      <button class="sheet-close" type="button" data-action="close-modal" aria-label="Закрыть">✕</button>
+      <div class="item-head" id="itemHead"></div>
+      <div class="item-actions">
+        <button class="cta-green" type="button" data-action="item-sell">Продать</button>
+        <button class="cta-gold" type="button" data-action="item-upgrade">Улучшить</button>
+        <button class="ghost" type="button" data-action="item-arena">На Арену</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="scrim" id="profileModal" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-label="Профиль">
+      <button class="sheet-close" type="button" data-action="close-modal" aria-label="Закрыть">✕</button>
+      <div class="prof-head" id="profHead"></div>
+      <div class="picker emojis" id="emojiPick"></div>
+      <label class="bet">Имя<input id="nameField" type="text" maxlength="24" autocomplete="off" spellcheck="false"></label>
+      <button class="cta-gold cta-wide" type="button" data-action="save-identity">Сохранить</button>
+      <div class="prof-stats" id="profStats"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>
