@@ -952,8 +952,9 @@ if (BOT_TOKEN) {
     if (!PUBLIC_URL || !PUBLIC_URL.startsWith('https://')) {
       return ctx.reply('Сайт запущен, но PUBLIC_URL не настроен в Environment Variables.');
     }
-    const link = inviteLink('tg_' + ctx.from.id);
-    const keyboard = new InlineKeyboard().webApp('🎁 Открыть Gift Drop Gorilla', link);
+    // A webApp button must point at the app itself; a t.me invite link with a
+    // startapp param belongs to the Earn page, not to the launch button.
+    const keyboard = new InlineKeyboard().webApp('🎁 Открыть Gift Drop Gorilla', PUBLIC_URL);
     await ctx.reply('Добро пожаловать в Gift Drop Gorilla! Это демо: кейсы, игры и баланс игровые, реальные платежи не проводятся.', { reply_markup: keyboard });
   });
   bot.catch((err) => console.error('Bot error:', err.error ? err.error.message : err));
