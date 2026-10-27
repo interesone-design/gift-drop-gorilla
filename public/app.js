@@ -17,6 +17,7 @@ const state = {
   giftFilter: 'all',
   feed: [],
   caseBusy: false,
+  loginBusy: false,
   upgrade: { uid: '', risk: 'low', segments: [] },
   arena: { size: 2, uid: '' },
   mines: { mines: 3, roundId: '', bet: 0, revealed: 0 },
@@ -109,11 +110,36 @@ async function boot() {
   state.config.caseById = new Map(state.config.cases.map((c) => [c.id, c]));
   renderConfigurable();
   await login();
+  if (!state.player) {
+    // A toast disappears; an empty grid with no explanation looks like a broken
+    // server. Leave the reason on screen until the app is opened properly.
+    const why = '<p class="page-sub">Приложение открывается только из Telegram: запусти бота и нажми «Открыть Gift Drop Gorilla». '
+      + 'В обычном браузере сервер не может подтвердить личность и не выдаёт баланс.</p>';
+    $('caseStrip').innerHTML = why;
+    $('casesGrid').innerHTML = why;
+    return;
+  }
   setInterval(loadFeed, 20000);
   loadFeed();
 }
 
 async function login() {
+  // login() is also the recovery path for a 401 inside safeCall, and the calls
+  // below go through safeCall too — without this guard a rejected session
+  // re-enters login until the stack gives up.
+  if (state.loginBusy) return false;
+  state.loginBusy = true;
+  try {
+    const ok = await performLogin();
+    if (!ok) return false;
+    await Promise.all([loadLeaders(), loadReferral()]);
+    return true;
+  } finally {
+    state.loginBusy = false;
+  }
+}
+
+async function performLogin() {
   const tg = window.Telegram && window.Telegram.WebApp;
   const body = { deviceId: state.deviceId };
   if (tg && tg.initData) {
@@ -134,10 +160,11 @@ async function login() {
       tg.ready();
       try { tg.setHeaderColor('#08070d'); tg.setBackgroundColor('#08070d'); } catch (e) { /* older clients */ }
     }
-    await Promise.all([loadLeaders(), loadReferral()]);
+    return true;
   } catch (e) {
     if (e.code === 'telegram-required') toast('Открой приложение через Telegram-бота', true);
     else toast('Логин не удался: ' + e.message, true);
+    return false;
   }
 }
 
@@ -165,8 +192,9 @@ async function safeCall(fn, options) {
     if (e.status === 401) {
       localStorage.removeItem('gd_token');
       state.token = '';
-      await login();
-      toast('Сессия обновлена', true);
+      // login() reports its own failure; claiming success here would hide the
+      // only reason the player can see when the session is really rejected.
+      if (await login()) toast('Сессия обновлена', true);
     } else {
       toast(e.message, true);
       haptic('bad');
