@@ -176,6 +176,33 @@ html{background:#080a0e}body{background:radial-gradient(ellipse at 50% -12%,#243
 .nav button span{font-size:19px}
 @media(max-width:360px){.home-choice{padding:12px!important;min-height:148px}.home-choice strong{font-size:15px}.nav button{font-size:8px}}
 
+
+/* Cases / inventory / upgrade v2 */
+.g-common{--rc:#9aa7b4}.g-uncommon{--rc:#6ee7a0}.g-rare{--rc:#60a5fa}.g-epic{--rc:#c084fc}.g-legendary{--rc:#facc15}.g-mythic{--rc:#fb7185}
+.gift[class*=g-]{border-color:var(--rc)}
+.reel-track span[class*=g-]{border-color:var(--rc)!important;box-shadow:inset 0 0 18px #0006,0 0 10px color-mix(in srgb,var(--rc) 30%,transparent)}
+.case-odds{display:block;width:100%;margin:0 0 9px;padding:7px;border-radius:9px;background:#1b232b;border:1px solid #2f3b46;font-size:10px;font-weight:800;color:#c8d4de}
+.invsum{display:flex;justify-content:space-between;gap:8px;background:#12181e;border:1px solid #2a343e;border-radius:12px;padding:10px;font-size:11px;color:#a9b5c0;margin-bottom:12px}.invsum b{color:#d6ff91}
+.invgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.inv{border:1px solid var(--rc);border-radius:16px;background:linear-gradient(155deg,#171d24,#101419);padding:10px;text-align:center}
+.inv .e{font-size:46px;filter:drop-shadow(0 6px 10px #0008)}.inv b{display:block;font-size:12px;margin-top:2px}.inv .tag{font-size:9px;color:var(--rc);font-weight:900;letter-spacing:.6px}
+.inv .pt{color:#d6ff91;font-weight:900;font-size:13px;margin:5px 0 8px}
+.inv .btns{display:flex;gap:6px}.inv .btns button{flex:1;padding:8px 3px;border-radius:9px;font-size:10px;font-weight:900;background:#252d34;color:#e6edf4}.inv .btns .up{background:#c6ff78;color:#11170c}
+.odds-row{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:11px;background:#12181e;border-left:3px solid var(--rc);margin-bottom:6px;text-align:left;font-size:12px}
+.odds-row .oe{font-size:24px}.odds-row .on{flex:1}.odds-row small{display:block;color:#8d99a7;font-size:10px}.odds-row strong{color:#d6ff91}
+.up-label{font-size:11px;font-weight:900;color:#c6ff78;margin:12px 0 6px;text-align:left}
+.up-list{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.up-item{flex:0 0 auto;min-width:68px;padding:8px 6px;border-radius:12px;background:#12181e;border:2px solid #2a343e;font-size:26px;text-align:center;color:#fff}
+.up-item small{display:block;font-size:10px;color:#d6ff91;font-weight:800}.up-item em{display:block;font-style:normal;font-size:9px;color:#9fb0bf}
+.up-item.sel{border-color:var(--rc,#c6ff78);background:#1d2a1a}
+.up-empty{font-size:11px;color:#8d99a7;padding:8px 0}
+.upg-bar{position:relative;display:flex;height:46px;margin:30px 0 14px;border-radius:12px;overflow:visible;border:1px solid #36424d}
+.upg-seg{display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;white-space:nowrap;overflow:hidden;min-width:0}
+.upg-seg.fail{background:linear-gradient(90deg,#5a1f2c,#7a2a3a);color:#ffd5dc;border-radius:11px 0 0 11px}
+.upg-seg.win{background:linear-gradient(90deg,#1f6b3d,#2fa35c);color:#eaffef;border-radius:0 11px 11px 0}
+.upg-seg.fail:only-child{border-radius:11px}
+.upg-arrow{position:absolute;top:-26px;left:0;transform:translateX(-50%);font-size:22px;color:#ffe18a;text-shadow:0 0 10px #facc15;line-height:1}
+.upg-arrow:after{content:"";position:absolute;left:50%;top:22px;width:2px;height:48px;background:#ffe18a;transform:translateX(-50%);box-shadow:0 0 8px #facc15}
 </style>
 </head>
 <body>
@@ -190,13 +217,9 @@ html{background:#080a0e}body{background:radial-gradient(ellipse at 50% -12%,#243
 </div>
 <div class="stats"><div class="stat"><b id="giftCount">0</b><span>Подарков собрано</span></div><div class="stat"><b>3</b><span>Игровых режима</span></div><div class="stat"><b>∞</b><span>Новые попытки</span></div></div>
 </div>
-<section class="section page-section" data-page="cases" id="cases"><div class="page-heading"><div class="eyebrow">GIFT DROP / CASES</div><h1>Выбери свой кейс</h1><p>Четыре коллекции. Один следующий дроп.</p></div><div class="section-head"><div><h2>✨ Кейсы</h2><div class="sub">В каждом кейсе — случайная награда</div></div><span class="pill">4 КЕЙСА</span></div>
-<div class="cases">
-<article class="case"><div class="art"><span class="case-rarity">COMMON</span><i class="case-shard" style="left:18%;top:24%">✦</i><i class="case-shard" style="right:16%;bottom:22%">✧</i><span class="gift-art">🎁</span></div><h3>Starter Box</h3><p>Для первого открытия</p><div class="case-bottom"><span class="price">🪙 50</span><button class="open" onclick="openCase('Starter Box',50)">Открыть</button></div></article>
-<article class="case"><div class="art"><span class="case-rarity">RARE</span><i class="case-shard" style="left:15%;top:26%">✦</i><i class="case-shard" style="right:14%;bottom:20%">✧</i><span class="gift-art">💎</span></div><h3>Neon Drop</h3><p>Редкие подарки и бонусы</p><div class="case-bottom"><span class="price">🪙 100</span><button class="open" onclick="openCase('Neon Drop',100)">Открыть</button></div></article>
-<article class="case"><div class="art"><span class="case-rarity">EPIC</span><i class="case-shard" style="left:15%;top:26%">✦</i><i class="case-shard" style="right:14%;bottom:20%">✧</i><span class="gift-art">👑</span></div><h3>Royal Vault</h3><p>Выше риск — выше награда</p><div class="case-bottom"><span class="price">🪙 175</span><button class="open" onclick="openCase('Royal Vault',175)">Открыть</button></div></article>
-<article class="case"><div class="art"><span class="case-rarity">MYTHIC</span><i class="case-shard" style="left:15%;top:26%">✦</i><i class="case-shard" style="right:14%;bottom:20%">✧</i><span class="gift-art">🌌</span></div><h3>Mythic Portal</h3><p>Мифические предметы</p><div class="case-bottom"><span class="price">🪙 250</span><button class="open" onclick="openCase('Mythic Portal',250)">Открыть</button></div></article>
-</div></section>
+<section class="section page-section" data-page="cases" id="cases"><div class="page-heading"><div class="eyebrow">GIFT DROP / CASES</div><h1>Выбери свой кейс</h1><p>Десять кейсов — от дешёвых до самых дорогих.</p></div><div class="section-head"><div><h2>✨ Кейсы</h2><div class="sub">В каждом кейсе — случайная награда</div></div><span class="pill">10 КЕЙСОВ</span></div>
+<div class="cases" id="casesGrid"></div>
+<p class="smallnote">Честные шансы: кнопка «Шансы» у каждого кейса показывает реальные вероятности, по которым выпадает подарок. Средний возврат — около 88% от цены кейса (≈12% удерживает платформа). Монеты демо.</p></section>
 <section class="section page-section" data-page="games" id="games"><div class="page-heading"><div class="eyebrow">GIFT DROP / ARCADE</div><h1>Игровая зона</h1><p>Выбери режим и испытай удачу.</p></div><div class="section-head"><div><h2>🎮 Arcade Zone</h2><div class="sub">Анимационные мини-игры · демо-монеты</div></div><span class="pill">3 ИГРЫ</span></div>
 <div class="games">
 <div class="game"><div class="gameicon">✈️</div><div class="gamebody"><h3>Aviator · Crash</h3><p>Множитель растёт — забери выигрыш до краша.</p><div class="gamefoot"><span class="reward">Риск / тайминг</span></div></div><button class="play" onclick="openArcade('aviator')">Играть</button></div>
@@ -205,61 +228,36 @@ html{background:#080a0e}body{background:radial-gradient(ellipse at 50% -12%,#243
 </div>
 <div class="arcade-tabs"><button class="arcade-tab" onclick="openArcade('aviator')">✈️ AVIATOR</button><button class="arcade-tab" onclick="openArcade('upgrade')">⚡ UPGRADE</button><button class="arcade-tab" onclick="openArcade('mines')">💣 MINES</button></div>
 <div class="arcade-panel" id="arcade-aviator"><div class="arcade-title">✈️ Gorilla Aviator</div><div class="arcade-muted">Запусти полёт и нажми «Забрать», пока множитель растёт.</div><div class="crash-screen"><div class="crash-line"><svg viewBox="0 0 500 220" preserveAspectRatio="none"><path id="crashPath" d="M0 220" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round"/></svg></div><div class="crash-mult" id="crashMult">1.00x</div><div class="crash-plane" id="crashPlane">✈️</div></div><div class="arcade-row"><input class="arcade-input" id="aviatorBet" type="number" min="1" max="100000" value="20" style="max-width:120px" aria-label="Ставка Aviator"><button class="arcade-action" id="aviatorStart" onclick="startAviator()">🚀 Старт</button><button class="arcade-action green" id="aviatorCash" onclick="cashAviator()" disabled>Забрать</button></div><div class="arcade-result" id="aviatorResult">Ставка списывается при старте. Только демо.</div></div>
-<div class="arcade-panel" id="arcade-upgrade"><div class="arcade-title">⚡ Upgrade Lab</div><div class="arcade-muted">Выбери цель улучшения и попробуй повысить стоимость предмета.</div><div class="upgrade-wheel" id="upgradeWheel"><span id="upgradeEmoji">🎁</span></div><div class="arcade-stats"><span>Предмет: <b id="upgradeItem">🎁 100</b></span><span>Шанс: <b id="upgradeChance">45%</b></span><span>Цель: <b id="upgradeTarget">x2</b></span></div><div class="arcade-row" style="margin-top:10px"><button class="arcade-action" onclick="setUpgrade(1.5)">x1.5</button><button class="arcade-action" onclick="setUpgrade(2)">x2</button><button class="arcade-action" onclick="setUpgrade(3)">x3</button><button class="arcade-action" onclick="setUpgrade(5)">x5</button></div><div class="arcade-row"><input class="arcade-input" id="upgradeBet" type="number" min="1" max="100000" value="20" style="max-width:120px" aria-label="Ставка Upgrade"><button class="arcade-action green" id="upgradeGo" onclick="runUpgrade()">⚡ Улучшить</button></div><div class="arcade-result" id="upgradeResult">Победа повышает предмет в выбранное число раз.</div></div>
+<div class="arcade-panel" id="arcade-upgrade"><div class="arcade-title">⚡ Апгрейд подарка</div><div class="arcade-muted">Выбери подарок из инвентаря и цель дороже. Шанс = цена подарка ÷ цена цели × 92%. При неудаче подарок сгорает.</div><div class="up-label">1. Твой подарок</div><div class="up-list" id="upgSrc"></div><div class="up-label">2. Цель апгрейда</div><div class="up-list" id="upgTgt"></div><div class="upg-bar" id="upgBar"><div class="upg-seg fail" id="upgFail">Выбери подарок и цель</div><div class="upg-seg win" id="upgWin" style="display:none"></div><div class="upg-arrow" id="upgArrow">▼</div></div><div class="arcade-row"><button class="arcade-action green" id="upgradeGo" onclick="runUpgrade()" disabled>⚡ Улучшить</button></div><div class="arcade-result" id="upgradeResult">Стрелка укажет, куда выпал результат.</div></div>
 <div class="arcade-panel" id="arcade-mines"><div class="arcade-title">💣 Mines Field</div><div class="arcade-muted">Открывай клетки. Нашёл мину — раунд закончен. Забирай монеты в любой момент.</div><div class="arcade-row"><label style="font-size:11px;color:#c9b6d9">Мин: <select id="mineCount" class="arcade-input" style="width:80px;padding:8px"><option>3</option><option selected>5</option><option>8</option><option>10</option></select></label><label style="font-size:11px;color:#c9b6d9">Ставка: <input class="arcade-input" id="mineBet" type="number" min="1" max="100000" value="20" style="width:90px;padding:8px"></label><button class="arcade-action" id="mineStart" onclick="startMines()">Начать</button></div><div class="arcade-stats"><span>Открыто: <b id="mineOpened">0</b></span><span>Множитель: <b id="mineMult">1.00x</b></span><span>Выигрыш: <b id="mineWin">0</b></span></div><div class="mine-grid" id="mineGrid"></div><div class="arcade-row"><button class="arcade-action green" id="mineCash" onclick="cashMines()" disabled>💰 Забрать выигрыш</button></div><div class="arcade-result" id="mineResult">Начни раунд, чтобы расставить мины.</div></div>
 </section>
 <section class="section page-section" data-page="gifts" id="gifts"><div class="page-heading"><div class="eyebrow">GIFT DROP / COLLECTION</div><h1>Подарки</h1><p>Каталог доступных предметов и редкости.</p></div><div class="section-head"><div><h2>🎁 Коллекция подарков</h2><div class="sub">Иллюстрации-плейсхолдеры в стиле Telegram Gifts</div></div><span class="pill">РАЗНАЯ РЕДКОСТЬ</span></div>
-<div class="giftgrid">
-<div class="gift"><span class="emoji">🌹</span><b>Роза</b><small>🪙 35</small><span class="rarity">Обычный · 45%</span></div>
-<div class="gift"><span class="emoji">🎁</span><b>Подарочная коробка</b><small>🪙 80</small><span class="rarity">Необычный · 30%</span></div>
-<div class="gift"><span class="emoji">🎂</span><b>Торт</b><small>🪙 150</small><span class="rarity">Редкий · 15%</span></div>
-<div class="gift"><span class="emoji">💐</span><b>Букет</b><small>🪙 300</small><span class="rarity">Эпический · 7%</span></div>
-<div class="gift"><span class="emoji">🚀</span><b>Ракета</b><small>🪙 800</small><span class="rarity">Легендарный · 2.5%</span></div>
-<div class="gift"><span class="emoji">💎</span><b>Алмаз</b><small>🪙 2500</small><span class="rarity">Мифический · 0.5%</span></div>
-</div></section>
-<section class="section page-section" data-page="inventory" id="inventory"><div class="page-heading"><div class="eyebrow">GIFT DROP / INVENTORY</div><h1>Инвентарь</h1><p>Здесь сохраняются твои выигрыши и история.</p></div><div class="section-head"><div><h2>🎒 Инвентарь</h2><div class="sub">Твои последние выигрыши</div></div></div><div class="history" id="history"><div class="historyrow"><span class="mini">🎁</span><div class="desc">Добро пожаловать!<small>Открой первый кейс или сыграй в мини-игру.</small></div><strong>+250 🪙</strong></div></div></section>
+<div class="giftgrid" id="giftCatalog"></div></section>
+<section class="section page-section" data-page="inventory" id="inventory"><div class="page-heading"><div class="eyebrow">GIFT DROP / INVENTORY</div><h1>Инвентарь</h1><p>Здесь сохраняются твои выигрыши и история.</p></div><div class="section-head"><div><h2>🎒 Инвентарь</h2><div class="sub">Подарки с ценником: продай или улучши</div></div></div><div class="invsum" id="invSum"></div><div class="invgrid" id="invGrid"></div><h2 style="font-size:15px;margin:22px 0 10px">История</h2><div class="history" id="history"><div class="historyrow"><span class="mini">🎁</span><div class="desc">Добро пожаловать!<small>Открой первый кейс или сыграй в мини-игру.</small></div><strong>+250 🪙</strong></div></div></section>
 <p class="smallnote">Демо-режим: монеты, вероятности и выигрыши учебные, не имеют денежной стоимости. Это не реальные Telegram-подарки и не платёжная система.</p>
 </div>
 <nav class="bottom"><div class="nav"><button class="active" data-nav="home" onclick="navTo('home',this)"><span>⌂</span>Главная</button><button data-nav="cases" onclick="navTo('cases',this)"><span>▣</span>Кейсы</button><button data-nav="games" onclick="navTo('games',this)"><span>🎮</span>Игры</button><button data-nav="gifts" onclick="navTo('gifts',this)"><span>🎁</span>Подарки</button><button data-nav="inventory" onclick="navTo('inventory',this)"><span>🎒</span>Инвентарь</button></div></nav>
 <div class="modal" id="modal"><div class="modalbox"><div class="eyebrow">GIFT DROP</div><h2 id="modalTitle">Награда</h2><div class="reel"><span>🎁</span><span>💎</span><span>🌹</span></div><p id="modalText">Удачи!</p><div class="modalactions"><button class="secondary" onclick="closeModal()">Закрыть</button><button class="primary" onclick="closeModal()">Продолжить</button></div></div></div>
+<div class="modal" id="infoModal" onclick="if(event.target===this)closeInfo()"><div class="modalbox" style="max-height:88vh;overflow:auto"><div class="eyebrow" id="infoKick">ШАНСЫ</div><h2 id="infoTitle"></h2><div id="infoBody" style="margin:12px 0"></div><div class="modalactions"><button class="secondary" onclick="closeInfo()">Закрыть</button></div></div></div>
 <div class="toast" id="toast"></div>
 <script>
 const tg=window.Telegram?.WebApp;try{tg?.ready();tg?.expand();}catch(e){}
 let coins=Number(localStorage.getItem('gd_coins')||250), gifts=JSON.parse(localStorage.getItem('gd_gifts')||'[]'), recent=JSON.parse(localStorage.getItem('gd_recent')||'[]');
-const items=[{name:'Роза',emoji:'🌹',value:35,w:45},{name:'Подарочная коробка',emoji:'🎁',value:80,w:30},{name:'Торт',emoji:'🎂',value:150,w:15},{name:'Букет',emoji:'💐',value:300,w:7},{name:'Ракета',emoji:'🚀',value:800,w:2.5},{name:'Алмаз',emoji:'💎',value:2500,w:.5}];
+const GIFTS=[['Конфета','🍬',8],['Роза','🌹',20],['Мишка','🧸',40],['Шарик','🎈',60],['Шоколад','🍫',90],['Подарочная коробка','🎁',150],['Торт','🎂',250],['Букет','💐',400],['Кубок','🏆',700],['Шампанское','🍾',1000],['Кольцо','💍',1800],['Ракета','🚀',3000],['Корона','👑',5000],['Галактика','🌌',9000],['Алмаз','💎',20000]].map(([name,emoji,value])=>({name,emoji,value,rarity:rarityOf(value)}));
+const items=GIFTS;
+function rarityOf(v){return v<50?'common':v<200?'uncommon':v<800?'rare':v<2500?'epic':v<6000?'legendary':'mythic'}
+const RARITY_RU={common:'Обычный',uncommon:'Необычный',rare:'Редкий',epic:'Эпический',legendary:'Легендарный',mythic:'Мифический'};
+const RTP=.88;
+const CASE_DEFS=[['Starter Box','📦',25],['Neon Drop','🎁',50],['Sweet Vault','🍭',100],['Royal Vault','👑',175],['Golden Chest','🏆',300],['Lux Case','💠',500],['Mythic Portal','🔮',800],['Cosmic Rift','🌌',1500],['Emperor Box','🐉',2400],['Diamond Core','💎',4000]];
+const JACK=.015;
+const CASES=CASE_DEFS.map(([name,art,price],i)=>{const drops=GIFTS.slice(i,i+6),core=drops.slice(0,5),top=drops[5];const target=(RTP*price-JACK*top.value)/(1-JACK);let lo=0,hi=8;for(let k=0;k<60;k++){const a=(lo+hi)/2;let w=0,e=0;core.forEach(g=>{const x=Math.pow(g.value,-a);w+=x;e+=x*g.value});(e/w>target)?lo=a:hi=a}const a=(lo+hi)/2;const ws=core.map(g=>Math.pow(g.value,-a)),sum=ws.reduce((p,q)=>p+q,0);return{id:i,name,art,price,drops,table:core.map((g,j)=>({g,p:(1-JACK)*ws[j]/sum})).concat([{g:top,p:JACK}]),tier:i<2?'COMMON':i<4?'RARE':i<6?'EPIC':i<8?'LEGEND':'MYTHIC'}});
+function rnd(){return crypto.getRandomValues(new Uint32Array(1))[0]/4294967296}
+function newUid(){return Date.now().toString(36)+Math.floor(rnd()*1e9).toString(36)}
+function pickDrop(c){let r=rnd(),s=0;for(const t of c.table){s+=t.p;if(r<s)return t.g}return c.table[0].g}
+gifts=gifts.map((g,i)=>({uid:g.uid||newUid()+i,name:g.name,emoji:g.emoji,value:g.value,rarity:g.rarity||rarityOf(g.value)}));
 function save(){localStorage.setItem('gd_coins',coins);localStorage.setItem('gd_gifts',JSON.stringify(gifts));localStorage.setItem('gd_recent',JSON.stringify(recent));render()}
-function render(){document.getElementById('coins').textContent=coins;document.getElementById('giftCount').textContent=gifts.length;let h=document.getElementById('history');h.innerHTML=recent.length?recent.slice(0,8).map(x=>`<div class="historyrow"><span class="mini">${x.emoji}</span><div class="desc">${x.title}<small>${x.note}</small></div><strong>${x.amount}</strong></div>`).join(''):'<div class="historyrow">Пока пусто — начни играть!</div>'}
-function weighted(){let r=Math.random()*100,s=0;for(const x of items){s+=x.w;if(r<s)return x}return items[0]}
-function openCase(name,cost){
-if(coins<cost){toast('Не хватает монет. Сыграй в мини-игру!');return}
-coins-=cost;save();const item=weighted();const modal=document.getElementById('modal'),box=modal.querySelector('.modalbox');
-modal.classList.add('show');box.classList.add('case-modal');box.classList.remove('won');
-box.querySelectorAll('.case-confetti,.case-spin-status').forEach(el=>el.remove());
-document.getElementById('modalTitle').textContent='Открываем '+name;
-document.getElementById('modalText').textContent='Смотри на центральную метку — лента замедлится прямо на твоём подарке.';
-const actions=modal.querySelector('.modalactions');actions.style.display='none';
-const reel=modal.querySelector('.reel');
-const filler=Array.from({length:42},()=>items[Math.floor(Math.random()*items.length)]);
-const winningIndex=34;filler[winningIndex]=item;
-reel.innerHTML='<div class="reel-track" id="reelTrack">'+filler.map((x,i)=>'<span class="'+(x.rarity||'')+'" title="'+String(x.name||'Подарок').replace(/"/g,'')+'">'+x.emoji+'</span>').join('')+'</div><div class="reel-marker"></div>';
-const status=document.createElement('div');status.className='case-spin-status';status.innerHTML='<i></i><span>ПРОКРУТКА ПОДАРКОВ</span>';reel.after(status);
-const track=document.getElementById('reelTrack');
-requestAnimationFrame(()=>{
- const target=track.children[winningIndex];
- const endX=target.offsetLeft+(target.offsetWidth/2)-(reel.clientWidth/2);
- track.animate([{transform:'translateX(0px)'},{transform:'translateX('+(-Math.max(0,endX))+'px)'}],{duration:4400,easing:'cubic-bezier(.08,.72,.08,1)',fill:'forwards'});
-});
-const particles=['✦','✧','✨','◆','★'];
-for(let i=0;i<28;i++){const part=document.createElement('span');part.className='case-confetti';part.textContent=particles[Math.floor(Math.random()*particles.length)];part.style.left=Math.floor(Math.random()*100)+'%';part.style.animationDelay=(Math.random()*.8)+'s';part.style.color=['#f0abfc','#facc15','#c084fc','#67e8f9'][i%4];box.appendChild(part)}
-setTimeout(()=>{
- gifts.unshift(item);recent.unshift({emoji:item.emoji,title:'Выигрыш: '+item.name,note:name+' · демо-кейс',amount:'+'+item.value+' 🪙'});coins+=item.value;save();
- box.classList.add('won');document.getElementById('modalTitle').textContent='ТВОЙ ВЫИГРЫШ';
- document.getElementById('modalText').textContent=item.name+' · '+item.value+' монет зачислено в демо-баланс';
- status.innerHTML='<span>✦ ПОДАРОК ВЫПАЛ ✦</span>';
- reel.innerHTML='<span class="case-win-emoji">'+item.emoji+'</span>';actions.style.display='flex';
- actions.querySelector('.secondary').textContent='Закрыть';actions.querySelector('.primary').textContent='Забрать награду';
-},4500);
-}
+function render(){renderInv();renderUpg();document.getElementById('coins').textContent=coins;document.getElementById('giftCount').textContent=gifts.length;let h=document.getElementById('history');h.innerHTML=recent.length?recent.slice(0,8).map(x=>`<div class="historyrow"><span class="mini">${x.emoji}</span><div class="desc">${x.title}<small>${x.note}</small></div><strong>${x.amount}</strong></div>`).join(''):'<div class="historyrow">Пока пусто — начни играть!</div>'}
+
 function playGame(type){const conf={coin:{cost:20,chance:.5,mult:1.8,name:'Монетка'},target:{cost:15,chance:.2,mult:4,name:'Точный бросок'},dice:{cost:10,chance:1/6,mult:5,name:'Кубик удачи'},star:{cost:5,chance:.05,mult:10,name:'Звёздный рывок'}}[type];if(coins<conf.cost){toast('Не хватает монет для ставки!');return}coins-=conf.cost;const win=Math.random()<conf.chance;let gain=win?Math.floor(conf.cost*conf.mult):0;coins+=gain;const emoji=win?'✨':'🫥';recent.unshift({emoji,title:conf.name+(win?' — победа!':' — не повезло'),note:win?'Ты выиграл в демо-игре':'Попробуй ещё раз',amount:(win?'+'+gain:'−'+conf.cost)+' 🪙'});save();showModal(win?'🎉 Победа!':'😅 В этот раз мимо',win?`Ты выиграл ${gain} монет! Баланс: ${coins}.`:`Ставка ${conf.cost} монет потеряна в демо-режиме. Баланс: ${coins}.`)}
 function showModal(t,p){document.getElementById('modalTitle').textContent=t;document.getElementById('modalText').textContent=p;document.getElementById('modal').classList.add('show')}
 function closeModal(){const m=document.getElementById('modal');m.classList.remove('show');m.querySelector('.modalbox').classList.remove('case-modal','won');m.querySelector('.modalactions').style.display='flex';m.querySelectorAll('.case-confetti').forEach(x=>x.remove())}
@@ -290,12 +288,86 @@ function safeStake(id){const v=Math.floor(Number(document.getElementById(id)?.va
 function startAviator(){if(aviatorRunning)return;const bet=safeStake('aviatorBet');if(bet<1){toast('Введи ставку от 1 монеты');return}if(!charge(bet))return;aviatorStake=bet;aviatorRunning=true;aviatorStartAt=performance.now();aviatorMultiplier=1;aviatorCrashAt=1.12+Math.random()*4.4;document.getElementById('aviatorStart').disabled=true;document.getElementById('aviatorCash').disabled=false;document.getElementById('aviatorResult').textContent='Самолёт в воздухе! Успей забрать выигрыш.';const path=document.getElementById('crashPath');path.setAttribute('d','M0 220');document.getElementById('crashPlane').style.left='8%';document.getElementById('crashPlane').style.bottom='14%';clearInterval(aviatorTimer);aviatorTimer=setInterval(()=>{const t=(performance.now()-aviatorStartAt)/1000;aviatorMultiplier=Math.exp(t*.25);const m=Math.min(aviatorMultiplier,aviatorCrashAt);document.getElementById('crashMult').textContent=m.toFixed(2)+'x';const x=Math.min(490, t*72), y=Math.max(20,220-Math.log(m)*58-t*12);path.setAttribute('d',`M0 220 Q${x*.35} ${Math.min(210,220-y*.2)} ${x} ${y}`);document.getElementById('crashPlane').style.left=Math.min(83,8+t*14)+'%';document.getElementById('crashPlane').style.bottom=Math.min(76,14+t*11)+'%';if(aviatorMultiplier>=aviatorCrashAt){crashAviator()}},45)}
 function crashAviator(){if(!aviatorRunning)return;clearInterval(aviatorTimer);aviatorRunning=false;document.getElementById('aviatorCash').disabled=true;document.getElementById('aviatorStart').disabled=false;document.getElementById('crashMult').textContent='💥 CRASH';document.getElementById('crashMult').style.color='#fb7185';document.getElementById('aviatorResult').textContent=`Краш на ${aviatorCrashAt.toFixed(2)}x — ставка ${aviatorStake} потеряна в демо-раунде.`;document.getElementById('crashPath').setAttribute('stroke','#fb7185');recordGame('Aviator — crash','💥',`Краш на ${aviatorCrashAt.toFixed(2)}x`,`−${aviatorStake} 🪙`);save();setTimeout(()=>{document.getElementById('crashMult').style.color='#8fffd3';document.getElementById('crashPath').setAttribute('stroke','#34d399')},900)}
 function cashAviator(){if(!aviatorRunning)return;const gain=Math.floor(aviatorStake*aviatorMultiplier);clearInterval(aviatorTimer);aviatorRunning=false;coins+=gain;document.getElementById('aviatorCash').disabled=true;document.getElementById('aviatorStart').disabled=false;document.getElementById('aviatorResult').textContent=`Забрал на ${aviatorMultiplier.toFixed(2)}x! Возврат ${gain} монет (включая ставку).`;recordGame('Aviator — cash out','✈️',`Забрал на ${aviatorMultiplier.toFixed(2)}x`,`+${gain} 🪙`);save()}
-function setUpgrade(m){upgradeMultiplier=m;const chance=Math.round(88/m);document.getElementById('upgradeChance').textContent=chance+'%';document.getElementById('upgradeTarget').textContent='x'+m;document.getElementById('upgradeEmoji').textContent='🎁';document.getElementById('upgradeResult').textContent=`Шанс успеха: ${chance}%. Ставка — демо-монеты.`}
-function runUpgrade(){const bet=safeStake('upgradeBet');if(bet<1){toast('Введи ставку от 1 монеты');return}if(!charge(bet))return;const wheel=document.getElementById('upgradeWheel'),btn=document.getElementById('upgradeGo');btn.disabled=true;wheel.classList.remove('spin');void wheel.offsetWidth;wheel.classList.add('spin');document.getElementById('upgradeResult').textContent='Предмет прокачивается…';setTimeout(()=>{const win=Math.random()<(.88/upgradeMultiplier),gain=win?Math.floor(bet*upgradeMultiplier):0;coins+=gain;document.getElementById('upgradeEmoji').textContent=win?'💎':'💔';document.getElementById('upgradeItem').textContent=win?'💎 '+gain:'💔 0';document.getElementById('upgradeResult').textContent=win?`АПГРЕЙД УДАЛСЯ! +${gain} монет в демо-балансе.`:'Апгрейд не прошёл — предмет потерян в демо-режиме.';recordGame('Upgrade: '+(win?'успех':'неудача'),win?'⚡':'💔',`Цель x${upgradeMultiplier}`,`${win?'+':'−'}${win?gain:bet} 🪙`);btn.disabled=false;save()},1150)}
 function startMines(){if(mineState?.active){toast('Сначала закончи текущий раунд');return}const bet=safeStake('mineBet');if(bet<1){toast('Введи ставку от 1 монеты');return}if(!charge(bet))return;const count=Number(document.getElementById('mineCount').value);const bombs=new Set();while(bombs.size<count)bombs.add(Math.floor(Math.random()*25));mineState={active:true,bet,bombs,opened:new Set(),mult:1};const grid=document.getElementById('mineGrid');grid.innerHTML='';for(let i=0;i<25;i++){const b=document.createElement('button');b.className='mine-cell';b.textContent='?';b.setAttribute('aria-label','Закрытая клетка');b.onclick=()=>revealMine(i,b);grid.appendChild(b)}document.getElementById('mineOpened').textContent='0';document.getElementById('mineMult').textContent='1.00x';document.getElementById('mineWin').textContent='0';document.getElementById('mineCash').disabled=true;document.getElementById('mineStart').disabled=true;document.getElementById('mineResult').textContent=`Раунд начат. На поле ${count} мин.`}
 function revealMine(i,btn){if(!mineState?.active||mineState.opened.has(i))return;mineState.opened.add(i);if(mineState.bombs.has(i)){btn.textContent='💣';btn.classList.add('bomb');mineState.bombs.forEach(n=>{const c=document.querySelectorAll('#mineGrid .mine-cell')[n];if(c){c.textContent='💣';c.classList.add('bomb')}});mineState.active=false;document.getElementById('mineCash').disabled=true;document.getElementById('mineStart').disabled=false;document.getElementById('mineResult').textContent=`Мина! Раунд завершён, ставка ${mineState.bet} потеряна в демо-режиме.`;recordGame('Mines — мина','💣',`${mineState.opened.size-1} безопасных клеток`,`−${mineState.bet} 🪙`);save();return}btn.textContent='💎';btn.classList.add('revealed');const safeTotal=25-mineState.bombs.size;mineState.mult*=((25-mineState.opened.size+1)/(safeTotal-mineState.opened.size+1))*1.12;document.getElementById('mineOpened').textContent=mineState.opened.size;document.getElementById('mineMult').textContent=mineState.mult.toFixed(2)+'x';document.getElementById('mineWin').textContent=Math.floor(mineState.bet*mineState.mult);document.getElementById('mineCash').disabled=false;document.getElementById('mineResult').textContent='Безопасно! Можешь открыть ещё клетку или забрать выигрыш.';if(mineState.opened.size>=safeTotal){cashMines()}}
 function cashMines(){if(!mineState?.active||mineState.opened.size===0)return;const gain=Math.floor(mineState.bet*mineState.mult);coins+=gain;mineState.active=false;document.getElementById('mineCash').disabled=true;document.getElementById('mineStart').disabled=false;document.getElementById('mineResult').textContent=`Забрал ${gain} монет на ${mineState.mult.toFixed(2)}x!`;recordGame('Mines — cash out','💎',`${mineState.opened.size} безопасных клеток`,`+${gain} 🪙`);save()}
 
+
+let opening=false;
+function openCase(id){
+ const c=CASES[id];if(!c||opening)return;
+ if(coins<c.price){toast('Не хватает монет для кейса «'+c.name+'»');return}
+ opening=true;coins-=c.price;
+ const item=pickDrop(c);const gift={uid:newUid(),name:item.name,emoji:item.emoji,value:item.value,rarity:item.rarity};
+ gifts.unshift(gift);save();
+ const modal=document.getElementById('modal'),box=modal.querySelector('.modalbox');
+ modal.classList.add('show');box.classList.add('case-modal');box.classList.remove('won');
+ box.querySelectorAll('.case-confetti,.case-spin-status').forEach(el=>el.remove());
+ document.getElementById('modalTitle').textContent='Открываем '+c.name;
+ document.getElementById('modalText').textContent='Смотри на центральную метку — лента остановится на твоём подарке.';
+ const actions=modal.querySelector('.modalactions');actions.style.display='none';
+ const reel=modal.querySelector('.reel');
+ const filler=Array.from({length:42},()=>c.drops[Math.floor(rnd()*c.drops.length)]);
+ const win=34;filler[win]=item;
+ reel.innerHTML='<div class="reel-track" id="reelTrack">'+filler.map(x=>'<span class="g-'+x.rarity+'" title="'+x.name+'">'+x.emoji+'</span>').join('')+'</div><div class="reel-marker"></div>';
+ const status=document.createElement('div');status.className='case-spin-status';status.innerHTML='<i></i><span>ПРОКРУТКА ПОДАРКОВ</span>';reel.after(status);
+ const track=document.getElementById('reelTrack');
+ requestAnimationFrame(()=>{const t=track.children[win];const endX=t.offsetLeft+t.offsetWidth/2-reel.clientWidth/2;track.animate([{transform:'translateX(0px)'},{transform:'translateX('+(-Math.max(0,endX))+'px)'}],{duration:4400,easing:'cubic-bezier(.08,.72,.08,1)',fill:'forwards'})});
+ setTimeout(()=>{
+  recent.unshift({emoji:item.emoji,title:'Выпало: '+item.name,note:c.name+' · −'+c.price+' 🪙 · подарок в инвентаре',amount:'🪙 '+item.value});save();
+  box.classList.add('won');document.getElementById('modalTitle').textContent='ТВОЙ ВЫИГРЫШ';
+  document.getElementById('modalText').textContent=item.name+' · '+RARITY_RU[item.rarity]+' · цена 🪙 '+item.value+' · лежит в инвентаре';
+  status.innerHTML='<span>✦ ПОДАРОК ВЫПАЛ ✦</span>';
+  reel.innerHTML='<span class="case-win-emoji">'+item.emoji+'</span>';actions.style.display='flex';
+  const sec=actions.querySelector('.secondary'),pri=actions.querySelector('.primary');
+  sec.textContent='Продать · 🪙 '+item.value;sec.onclick=()=>{sellGift(gift.uid);closeModal()};
+  pri.textContent='В инвентарь';pri.onclick=closeModal;opening=false;
+ },4500);
+}
+function sellGift(uid){const i=gifts.findIndex(g=>g.uid===uid);if(i<0)return;const g=gifts[i];gifts.splice(i,1);coins+=g.value;recent.unshift({emoji:g.emoji,title:'Продано: '+g.name,note:'Из инвентаря',amount:'+'+g.value+' 🪙'});if(upg.src===uid)upg.src=null;save();toast('Продано: '+g.name+' +'+g.value+' 🪙')}
+function renderCases(){document.getElementById('casesGrid').innerHTML=CASES.map(c=>`<article class="case"><div class="art"><span class="case-rarity">${c.tier}</span><i class="case-shard" style="left:15%;top:26%">✦</i><i class="case-shard" style="right:14%;bottom:20%">✧</i><span class="gift-art">${c.art}</span></div><h3>${c.name}</h3><p>Топ-приз: ${c.drops[c.drops.length-1].emoji} ${c.drops[c.drops.length-1].name} · 🪙 ${c.drops[c.drops.length-1].value}</p><button class="case-odds" onclick="showOdds(${c.id})">📊 Шансы</button><div class="case-bottom"><span class="price">🪙 ${c.price}</span><button class="open" onclick="openCase(${c.id})">Открыть</button></div></article>`).join('')}
+function fmtP(p){const x=p*100;return(x<1?x.toFixed(2):x<10?x.toFixed(1):x.toFixed(0))+'%'}
+function showOdds(id){const c=CASES[id];document.getElementById('infoKick').textContent='ШАНСЫ ВЫПАДЕНИЯ';document.getElementById('infoTitle').textContent=c.name+' · 🪙 '+c.price;
+ const ev=c.table.reduce((s,t)=>s+t.p*t.g.value,0);
+ document.getElementById('infoBody').innerHTML=c.table.slice().reverse().map(t=>`<div class="odds-row g-${t.g.rarity}"><span class="oe">${t.g.emoji}</span><div class="on">${t.g.name}<small>${RARITY_RU[t.g.rarity]} · 🪙 ${t.g.value}</small></div><strong>${fmtP(t.p)}</strong></div>`).join('')+`<p style="font-size:10px;color:#8d99a7;margin-top:10px">Средняя цена выпавшего подарка ≈ 🪙 ${Math.round(ev)} при цене кейса ${c.price} — возврат ≈ ${Math.round(ev/c.price*100)}%.</p>`;
+ document.getElementById('infoModal').classList.add('show')}
+function closeInfo(){document.getElementById('infoModal').classList.remove('show')}
+function renderGifts(){document.getElementById('giftCatalog').innerHTML=GIFTS.map(g=>`<div class="gift g-${g.rarity}"><span class="emoji">${g.emoji}</span><b>${g.name}</b><small>🪙 ${g.value}</small><span class="rarity">${RARITY_RU[g.rarity]}</span></div>`).join('')}
+function renderInv(){const g=document.getElementById('invGrid');if(!g)return;const tot=gifts.reduce((s,x)=>s+x.value,0);
+ document.getElementById('invSum').innerHTML=`<span>Предметов: <b>${gifts.length}</b></span><span>Общая цена: <b>🪙 ${tot}</b></span>`;
+ g.innerHTML=gifts.length?gifts.map(x=>`<div class="inv g-${x.rarity}"><div class="e">${x.emoji}</div><b>${x.name}</b><div class="tag">${RARITY_RU[x.rarity].toUpperCase()}</div><div class="pt">🪙 ${x.value}</div><div class="btns"><button class="up" onclick="goUpgrade('${x.uid}')">⚡ Апгрейд</button><button onclick="sellGift('${x.uid}')">Продать</button></div></div>`).join(''):'<div class="historyrow" style="grid-column:1/-1">Инвентарь пуст — открой кейс!</div>'}
+
+// Upgrade: honest chance = price/target * 0.92
+let upg={src:null,tgt:null,busy:false};
+const UPG_EDGE=.92;
+function upChance(v,t){return Math.max(.01,Math.min(.9,v/t*UPG_EDGE))}
+function upTargets(v){return GIFTS.filter(g=>g.value>=v*1.25).slice(0,8)}
+function goUpgrade(uid){upg.src=uid;upg.tgt=null;navTo('games',document.querySelector('[data-nav="games"]'));openArcade('upgrade');renderUpg()}
+function pickSrc(uid){if(upg.busy)return;upg.src=uid;upg.tgt=null;renderUpg()}
+function pickTgt(i){if(upg.busy)return;upg.tgt=i;renderUpg()}
+function renderUpg(){const a=document.getElementById('upgSrc');if(!a||upg.busy)return;
+ if(upg.src&&!gifts.some(g=>g.uid===upg.src)){upg.src=null;upg.tgt=null}
+ const src=gifts.find(g=>g.uid===upg.src);
+ a.innerHTML=gifts.length?gifts.map(g=>`<button class="up-item g-${g.rarity} ${g.uid===upg.src?'sel':''}" onclick="pickSrc('${g.uid}')">${g.emoji}<small>🪙 ${g.value}</small></button>`).join(''):'<div class="up-empty">В инвентаре пусто — сначала открой кейс.</div>';
+ const t=document.getElementById('upgTgt');const tg=src?upTargets(src.value):[];
+ t.innerHTML=!src?'<div class="up-empty">Сначала выбери свой подарок.</div>':tg.length?tg.map((g,i)=>`<button class="up-item g-${g.rarity} ${i===upg.tgt?'sel':''}" onclick="pickTgt(${i})">${g.emoji}<small>🪙 ${g.value}</small><em>${fmtP(upChance(src.value,g.value))}</em></button>`).join(''):'<div class="up-empty">Для этого подарка нет цели дороже.</div>';
+ const fail=document.getElementById('upgFail'),win=document.getElementById('upgWin'),arrow=document.getElementById('upgArrow'),go=document.getElementById('upgradeGo');
+ if(src&&upg.tgt!=null&&tg[upg.tgt]){const p=upChance(src.value,tg[upg.tgt].value);fail.style.width=((1-p)*100)+'%';fail.textContent='Провал '+fmtP(1-p);win.style.display='flex';win.style.width=(p*100)+'%';win.textContent=p>.12?'Успех '+fmtP(p):fmtP(p);go.disabled=false}
+ else{fail.style.width='100%';fail.textContent='Выбери подарок и цель';win.style.display='none';go.disabled=true}
+}
+function runUpgrade(){if(upg.busy)return;const src=gifts.find(g=>g.uid===upg.src);if(!src||upg.tgt==null)return;const target=upTargets(src.value)[upg.tgt];if(!target)return;
+ const p=upChance(src.value,target.value),won=rnd()<p;
+ const lo=won?(1-p)*100+p*100*.06:(1-p)*100*.06,hi=won?100-p*100*.06:(1-p)*100*.94,land=lo+rnd()*(hi-lo);
+ upg.busy=true;const go=document.getElementById('upgradeGo'),arrow=document.getElementById('upgArrow'),res=document.getElementById('upgradeResult');go.disabled=true;res.textContent='Стрелка бежит по шкале…';
+ const an=arrow.animate([{left:'0%'},{left:'100%'},{left:'4%'},{left:'96%'},{left:'10%'},{left:land+'%'}],{duration:5200,easing:'cubic-bezier(.2,.55,.25,1)',fill:'forwards'});
+ an.onfinish=()=>{arrow.style.left=land+'%';an.cancel();upg.busy=false;
+  const i=gifts.findIndex(g=>g.uid===src.uid);if(i>=0)gifts.splice(i,1);
+  if(won){gifts.unshift({uid:newUid(),name:target.name,emoji:target.emoji,value:target.value,rarity:target.rarity});res.textContent=`АПГРЕЙД УДАЛСЯ! ${src.emoji} → ${target.emoji} ${target.name} (🪙 ${target.value}). Подарок уже в инвентаре.`;recordGame('Апгрейд: успех',target.emoji,`${src.name} → ${target.name} · шанс ${fmtP(p)}`,'+'+(target.value-src.value)+' 🪙')}
+  else{res.textContent=`Не повезло — ${src.emoji} ${src.name} сгорел. Шанс был ${fmtP(p)}.`;recordGame('Апгрейд: неудача','💔',`${src.name} → ${target.name} · шанс ${fmtP(p)}`,'−'+src.value+' 🪙')}
+  upg.src=null;upg.tgt=null;renderUpg();document.getElementById('upgradeResult').textContent=res.textContent;
+ };
+}
+renderCases();renderGifts();
 render();
 // Start on the landing page; every section is a separate in-app screen.
 navTo('home',document.querySelector('[data-nav="home"]'));
