@@ -1,0 +1,17 @@
+{
+  "name": "gift-drop-gorilla",
+  "version": "2.0.0",
+  "description": "Gift Drop Gorilla — Telegram Mini App demo with a server-authoritative game economy",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "audit": "node audit.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "grammy": "^1.35.0"
+  }
+}
