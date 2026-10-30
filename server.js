@@ -127,7 +127,7 @@ const server = app.listen(PORT, () => {
 
 server.on('error', (err) => {
   if (err.code === 'EADDRINUSE') console.error(`Порт ${PORT} занят — закройте предыдущий процесс сервера.`);
-  else console.error('Ошибка запуска сервера:', err.message);
+  else console.error('Ошибка запуска сервера:', err.mesage);
   process.exit(1);
 });
 
