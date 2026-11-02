@@ -1,21 +1,16 @@
-[README.md](https://github.com/user-attachments/files/34288410/README.md)
-# Gift Drop Gorilla — Demo Arcade
+# Gift Drop Gorilla — demo arcade (v3)
 
-## Deploy to Render
-- Root directory: leave blank if `package.json` is in repository root.
-- Build command: `npm install`
-- Start command: `npm start`
-- Optional environment variables: `BOT_TOKEN`, `PUBLIC_URL`
+Telegram Mini App в стиле кейсов и аркад: кейсы, Aviator, «Лесенка», Upgrade и Gift Arena.
+Тёмно-фиолетовая палитра с маджентой и золотом сохранена. Все картинки — локальные SVG,
+эмодзи в интерфейсе заменены на изображения.
 
-## Features
-- Separate Home, Cases, Games, Gifts, Inventory, Leaders and Earn pages
-- 10 demo cases and collectible demo items
-- Aviator, Upgrade, Ladder and Gift Arena demo mechanics
-- Referral/task UI and demo leaderboard
-- localStorage saves demo balance and inventory on the current browser
+> **Это демо.** TON внутри приложения — виртуальные монеты. Реальных платежей, ставок,
+> выплат, TON-переводов и передачи подарков нет. Баланс и инвентарь хранятся в localStorage
+> браузера. Перед любым запуском с реальными деньгами нужны сервер, БД, платёжный провайдер,
+> AML/KYC и юридическая проверка.
 
-## Important limitations
-This is a front-end demo. TON-labelled balance is virtual demo currency only, not real TON and not redeemable for money.
-Deposits, withdrawals, Telegram Stars, cards, NFT/gift transfers and real referral verification are not implemented.
-The leaderboard is demo/local and is not shared across users. A shared leaderboard requires a backend database and authenticated Telegram user IDs.
-Before any real-money/crypto functionality, obtain legal review and implement secure server-side balances, payments, anti-fraud controls, age and jurisdiction checks.
+## Запуск
+
+```bash
+npm install
+npm start
