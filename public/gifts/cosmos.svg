@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+<defs><radialGradient id="space" cx="45%" cy="40%" r="65%"><stop stop-color="#6a2bd6"/><stop offset=".55" stop-color="#2a1252"/><stop offset="1" stop-color="#0b0616"/></radialGradient>
+   <linearGradient id="swirl" x1="30" y1="36" x2="100" y2="92" gradientUnits="userSpaceOnUse"><stop stop-color="#f4d6ff"/><stop offset=".5" stop-color="#ed58f5"/><stop offset="1" stop-color="#6ad7ff"/></linearGradient>
+   <radialGradient id="halo" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#b65cff" stop-opacity=".55"/><stop offset="70%" stop-color="#b65cff" stop-opacity=".12"/><stop offset="100%" stop-color="#b65cff" stop-opacity="0"/></radialGradient></defs>
+<circle cx="64" cy="64" r="52" fill="url(#halo)"/>
+   <circle cx="64" cy="64" r="38" fill="url(#space)" stroke="#b65cff" stroke-opacity=".4"/>
+   <path d="M32 64c10-18 36-24 52-10 12 10 10 28-4 34-12 5-26-2-26-12 0-8 8-12 14-8" stroke="url(#swirl)" stroke-width="5" stroke-linecap="round"/>
+   <circle cx="42" cy="42" r="3" fill="#fff"/><circle cx="88" cy="36" r="2.5" fill="#d9fbff"/><circle cx="96" cy="74" r="3" fill="#ffe9a8"/><circle cx="36" cy="90" r="2" fill="#f4d6ff"/>
+   <circle cx="86" cy="86" r="6" fill="#6ad7ff" opacity=".8"/>
+   <path d="M100 25 L101.75 28.25 L105 30 L101.75 31.75 L100 35 L98.25 31.75 L95 30 L98.25 28.25 Z" fill="#fff" opacity=".9"/><path d="M26 26 L27.4 28.6 L30 30 L27.4 31.4 L26 34 L24.6 31.4 L22 30 L24.6 28.6 Z" fill="#f4d6ff" opacity=".9"/>
+</svg>
