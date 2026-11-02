@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+<defs><linearGradient id="bolt" x1="46" y1="16" x2="82" y2="112" gradientUnits="userSpaceOnUse"><stop stop-color="#fff3c4"/><stop offset=".4" stop-color="#ed58f5"/><stop offset="1" stop-color="#7a2bd6"/></linearGradient>
+   <radialGradient id="halo" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ed58f5" stop-opacity=".55"/><stop offset="70%" stop-color="#ed58f5" stop-opacity=".12"/><stop offset="100%" stop-color="#ed58f5" stop-opacity="0"/></radialGradient></defs>
+<circle cx="64" cy="64" r="52" fill="url(#halo)"/>
+   <path d="M70 12 36 70h22l-6 46 38-64H66l4-40Z" fill="url(#bolt)"/>
+   <path d="M70 12 36 70h22l-6 46 38-64H66l4-40Z" stroke="#fff" stroke-opacity=".35" stroke-width="2"/>
+   <path d="M98 24 L100.1 27.9 L104 30 L100.1 32.1 L98 36 L95.9 32.1 L92 30 L95.9 27.9 Z" fill="#fff3c4" opacity=".9"/><path d="M28 83 L29.75 86.25 L33 88 L29.75 89.75 L28 93 L26.25 89.75 L23 88 L26.25 86.25 Z" fill="#f4d6ff" opacity=".9"/><path d="M94 88 L95.4 90.6 L98 92 L95.4 93.4 L94 96 L92.6 93.4 L90 92 L92.6 90.6 Z" fill="#ed58f5" opacity=".9"/>
+</svg>
