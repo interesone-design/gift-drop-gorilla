@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+<defs><linearGradient id="rail" x1="40" y1="16" x2="88" y2="116" gradientUnits="userSpaceOnUse"><stop stop-color="#fff3c4"/><stop offset=".45" stop-color="#ffd66e"/><stop offset="1" stop-color="#c98624"/></linearGradient>
+   <radialGradient id="halo" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffd66e" stop-opacity=".55"/><stop offset="70%" stop-color="#ffd66e" stop-opacity=".12"/><stop offset="100%" stop-color="#ffd66e" stop-opacity="0"/></radialGradient></defs>
+<circle cx="64" cy="64" r="52" fill="url(#halo)"/>
+   <path d="M44 14v100M84 14v100" stroke="url(#rail)" stroke-width="8" stroke-linecap="round"/>
+   <path d="M44 30h40M44 50h40M44 70h40M44 90h40" stroke="url(#rail)" stroke-width="6" stroke-linecap="round"/>
+   <path d="M64 8l4 10 11 1-8 8 2 11-9-6-9 6 2-11-8-8 11-1 4-10Z" fill="#fff3c4"/>
+   <path d="M100 25 L101.75 28.25 L105 30 L101.75 31.75 L100 35 L98.25 31.75 L95 30 L98.25 28.25 Z" fill="#fff3c4" opacity=".9"/><path d="M26 88 L27.4 90.6 L30 92 L27.4 93.4 L26 96 L24.6 93.4 L22 92 L24.6 90.6 Z" fill="#ffe9a8" opacity=".9"/>
+</svg>
