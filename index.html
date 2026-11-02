@@ -9,6 +9,14 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
+  <div class="boot" id="bootScreen" role="status" aria-live="polite">
+    <div class="boot-orb" aria-hidden="true"></div>
+    <div class="boot-logo" aria-hidden="true">🦍</div>
+    <div class="boot-brand">GIFT DROP <b>GORILLA</b></div>
+    <div class="boot-bar" aria-hidden="true"><i></i></div>
+    <div class="boot-hint" id="bootHint">Загружаем витрину…</div>
+  </div>
+
   <div class="bg-glow" aria-hidden="true"></div>
 
   <header class="topbar">
@@ -306,12 +314,27 @@
     </div>
 
     <section class="gpanel is-active" data-panel="aviator">
-      <div class="crash-box">
+      <div class="crash-box" id="crashBox">
+        <div class="crash-grid" aria-hidden="true"></div>
         <svg class="crash-plot" viewBox="0 0 300 140" preserveAspectRatio="none" aria-hidden="true">
-          <path id="crashPath" d=""></path>
+          <defs>
+            <linearGradient id="crashLine" x1="0" y1="1" x2="1" y2="0">
+              <stop offset="0%" stop-color="#ff7a18"></stop>
+              <stop offset="100%" stop-color="#ff2d55"></stop>
+            </linearGradient>
+            <linearGradient id="crashFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ff2d55" stop-opacity=".34"></stop>
+              <stop offset="100%" stop-color="#ff2d55" stop-opacity="0"></stop>
+            </linearGradient>
+          </defs>
+          <path id="crashArea" class="crash-area" d=""></path>
+          <path id="crashPath" class="crash-line" d=""></path>
         </svg>
         <span class="crash-plane" id="crashPlane" aria-hidden="true">✈️</span>
-        <div class="crash-value" id="crashValue">1.00<span>x</span></div>
+        <div class="crash-center">
+          <div class="crash-value" id="crashValue"><b id="crashMult">1.00</b><span>x</span></div>
+          <div class="crash-payout" id="crashPayout">ставка 1.00 TON</div>
+        </div>
         <div class="crash-state" id="crashState">Сделай ставку и взлетай</div>
       </div>
       <div class="crash-history" id="crashHistory"></div>
@@ -331,6 +354,10 @@
         <div><span class="kpi-label">Множитель</span><b class="kpi" id="minesMult">1.00x</b></div>
         <div><span class="kpi-label">Выплата</span><b class="kpi" id="minesPayout">0.00</b></div>
       </div>
+      <div class="mines-board-head">
+        <span class="kpi-label">Поле 5×5</span>
+        <span class="mines-flag" id="minesFlag">нажми «Играть»</span>
+      </div>
       <div class="grid5" id="minesGrid"></div>
       <div class="bet-row">
         <label class="bet">Ставка, TON<input id="minesBet" type="number" min="0.10" step="0.10" value="1.00" inputmode="decimal"></label>
@@ -347,19 +374,36 @@
     </section>
 
     <section class="gpanel" data-panel="upgrade">
+      <div class="up-hero">
+        <div class="up-card up-donor" id="upgradeDonor">
+          <span class="up-card-emoji">🎁</span>
+          <div class="up-card-meta"><span class="kpi-label">Донор</span><b>0.00 TON</b><small>выбери подарок</small></div>
+        </div>
+        <div class="up-arrow" aria-hidden="true">→</div>
+        <div class="up-card up-target" id="upgradeTarget">
+          <span class="up-card-emoji">✨</span>
+          <div class="up-card-meta"><span class="kpi-label">Максимум</span><b>0.00 TON</b><small>лучший сегмент</small></div>
+        </div>
+      </div>
       <div class="pick-row">
         <span class="kpi-label">Что улучшаем</span>
         <div class="picker" id="upgradePick"></div>
       </div>
-      <div class="segmented" id="upgradeRisks"></div>
+      <div class="up-risk-head">
+        <span class="kpi-label">Риск</span>
+        <span class="up-rtp" id="upgradeRtp"></span>
+      </div>
+      <div class="up-risks" id="upgradeRisks"></div>
       <div class="up-line-wrap">
-        <div class="up-pointer" aria-hidden="true">▼</div>
+        <div class="up-pointer" aria-hidden="true"><i></i></div>
         <div class="up-viewport">
+          <div class="up-fade up-fade-l" aria-hidden="true"></div>
+          <div class="up-fade up-fade-r" aria-hidden="true"></div>
           <div class="up-line" id="upgradeLine"></div>
         </div>
       </div>
       <div class="up-info" id="upgradeInfo"></div>
-      <button class="cta-gold cta-wide" type="button" data-action="upgrade-spin" id="upgradeSpin">Крутить апгрейд</button>
+      <button class="cta-gold cta-wide up-cta" type="button" data-action="upgrade-spin" id="upgradeSpin">Крутить апгрейд</button>
       <p class="fair-note" id="upgradeFair"></p>
     </section>
 
