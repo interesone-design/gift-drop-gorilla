@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+<defs><linearGradient id="saucer" x1="26" y1="58" x2="102" y2="88" gradientUnits="userSpaceOnUse"><stop stop-color="#d9fbff"/><stop offset=".4" stop-color="#6ad7ff"/><stop offset="1" stop-color="#3a5dff"/></linearGradient>
+   <linearGradient id="dome" x1="48" y1="30" x2="80" y2="66" gradientUnits="userSpaceOnUse"><stop stop-color="#f4d6ff"/><stop offset=".55" stop-color="#b65cff"/><stop offset="1" stop-color="#6a2bd6"/></linearGradient>
+   <radialGradient id="halo" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#6ad7ff" stop-opacity=".55"/><stop offset="70%" stop-color="#6ad7ff" stop-opacity=".12"/><stop offset="100%" stop-color="#6ad7ff" stop-opacity="0"/></radialGradient></defs>
+<circle cx="64" cy="64" r="52" fill="url(#halo)"/>
+   <path d="M64 20c12 0 22 10 22 24 0 8-4 14-10 18H52c-6-4-10-10-10-18 0-14 10-24 22-24Z" fill="url(#dome)" opacity=".9"/>
+   <ellipse cx="64" cy="76" rx="46" ry="18" fill="url(#saucer)"/>
+   <ellipse cx="64" cy="70" rx="34" ry="12" fill="#1a1030"/>
+   <circle cx="38" cy="78" r="4" fill="#ffe66e"/><circle cx="54" cy="82" r="4" fill="#ff7777"/><circle cx="74" cy="82" r="4" fill="#8ef0b0"/><circle cx="90" cy="78" r="4" fill="#6ad7ff"/>
+   <path d="M44 88 32 112h64L84 88H44Z" fill="#6ad7ff" opacity=".12"/>
+   <path d="M98 29 L99.75 32.25 L103 34 L99.75 35.75 L98 39 L96.25 35.75 L93 34 L96.25 32.25 Z" fill="#d9fbff" opacity=".9"/><path d="M26 44 L27.4 46.6 L30 48 L27.4 49.4 L26 52 L24.6 49.4 L22 48 L24.6 46.6 Z" fill="#f4d6ff" opacity=".9"/>
+</svg>
