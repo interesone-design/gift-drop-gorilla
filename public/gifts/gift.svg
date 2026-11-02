@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+<defs><linearGradient id="box" x1="30" y1="48" x2="100" y2="108" gradientUnits="userSpaceOnUse"><stop stop-color="#a86bff"/><stop offset=".55" stop-color="#7a3fd6"/><stop offset="1" stop-color="#4c1e8f"/></linearGradient>
+   <linearGradient id="lid" x1="24" y1="38" x2="104" y2="58" gradientUnits="userSpaceOnUse"><stop stop-color="#c79cff"/><stop offset="1" stop-color="#8b4ce8"/></linearGradient>
+   <linearGradient id="ribbon" x1="52" y1="40" x2="76" y2="104" gradientUnits="userSpaceOnUse"><stop stop-color="#ffe6a8"/><stop offset=".5" stop-color="#f3b94f"/><stop offset="1" stop-color="#c98624"/></linearGradient>
+   <radialGradient id="halo" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#b65cff" stop-opacity=".55"/><stop offset="70%" stop-color="#b65cff" stop-opacity=".12"/><stop offset="100%" stop-color="#b65cff" stop-opacity="0"/></radialGradient></defs>
+<circle cx="64" cy="70" r="54" fill="url(#halo)"/>
+   <rect x="30" y="50" width="68" height="56" rx="9" fill="url(#box)"/>
+   <rect x="24" y="38" width="80" height="20" rx="7" fill="url(#lid)"/>
+   <rect x="58" y="38" width="12" height="68" fill="url(#ribbon)"/>
+   <rect x="24" y="56" width="80" height="8" fill="url(#ribbon)" opacity=".9"/>
+   <path d="M64 38c-13 0-22-6-22-14 0-5 4-8 9-8 8 0 13 9 13 22Zm0 0c13 0 22-6 22-14 0-5-4-8-9-8-8 0-13 9-13 22Z" fill="url(#ribbon)"/>
+   <ellipse cx="64" cy="37" rx="7" ry="5" fill="#ffe9b8"/>
+   <path d="M36 58h12" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".35"/>
+   <path d="M100 29 L101.75 32.25 L105 34 L101.75 35.75 L100 39 L98.25 35.75 L95 34 L98.25 32.25 Z" fill="#ffe9b8" opacity=".9"/><path d="M24 88 L25.4 90.6 L28 92 L25.4 93.4 L24 96 L22.6 93.4 L20 92 L22.6 90.6 Z" fill="#f4d6ff" opacity=".9"/>
+</svg>
