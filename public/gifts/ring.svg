@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+<defs><linearGradient id="band" x1="40" y1="56" x2="88" y2="104" gradientUnits="userSpaceOnUse"><stop stop-color="#fff3c4"/><stop offset=".5" stop-color="#ffd66e"/><stop offset="1" stop-color="#c98624"/></linearGradient>
+   <linearGradient id="gem" x1="52" y1="22" x2="76" y2="58" gradientUnits="userSpaceOnUse"><stop stop-color="#e8fdff"/><stop offset=".5" stop-color="#6ad7ff"/><stop offset="1" stop-color="#3a5dff"/></linearGradient>
+   <radialGradient id="halo" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffd66e" stop-opacity=".55"/><stop offset="70%" stop-color="#ffd66e" stop-opacity=".12"/><stop offset="100%" stop-color="#ffd66e" stop-opacity="0"/></radialGradient></defs>
+<circle cx="64" cy="66" r="52" fill="url(#halo)"/>
+   <ellipse cx="64" cy="84" rx="30" ry="26" fill="none" stroke="url(#band)" stroke-width="10"/>
+   <path d="M50 48 64 24l14 24-14 16-14-16Z" fill="url(#gem)"/>
+   <path d="M50 48h28L64 64 50 48Z" fill="#e8fdff" opacity=".35"/>
+   <path d="M64 24v40M50 48h28" stroke="#fff" stroke-width="1.4" opacity=".5"/>
+   <path d="M98 22 L100.1 25.9 L104 28 L100.1 30.1 L98 34 L95.9 30.1 L92 28 L95.9 25.9 Z" fill="#e8fdff" opacity=".9"/><path d="M28 86 L29.4 88.6 L32 90 L29.4 91.4 L28 94 L26.6 91.4 L24 90 L26.6 88.6 Z" fill="#ffe9a8" opacity=".9"/>
+</svg>
