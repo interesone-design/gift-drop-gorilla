@@ -1,0 +1,13 @@
+{
+  "name": "gift-drop-gorilla",
+  "version": "2.0.0",
+  "description": "Gift Drop Gorilla Telegram Mini App demo",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "grammy": "^1.35.0"
+  }
+}
