@@ -1,7 +1,0 @@
-node_modules/
-db.json
-db.json.corrupt-*
-.env
-.env.local
-.DS_Store
-*.log
