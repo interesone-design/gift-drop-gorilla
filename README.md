@@ -1,4 +1,4 @@
-[README.md](https://github.com/user-attachments/files/34285136/README.md)
+[README.md](https://github.com/user-attachments/files/34288410/README.md)
 # Gift Drop Gorilla — Demo Arcade
 
 ## Deploy to Render
@@ -10,12 +10,12 @@
 ## Features
 - Separate Home, Cases, Games, Gifts, Inventory, Leaders and Earn pages
 - 10 demo cases and collectible demo items
-- Aviator, Upgrade, Chicken Road and Gift Arena demo mechanics
+- Aviator, Upgrade, Ladder and Gift Arena demo mechanics
 - Referral/task UI and demo leaderboard
 - localStorage saves demo balance and inventory on the current browser
 
 ## Important limitations
-This is a front-end demo. Currency GD is virtual only, not TON and not redeemable for money.
+This is a front-end demo. TON-labelled balance is virtual demo currency only, not real TON and not redeemable for money.
 Deposits, withdrawals, Telegram Stars, cards, NFT/gift transfers and real referral verification are not implemented.
 The leaderboard is demo/local and is not shared across users. A shared leaderboard requires a backend database and authenticated Telegram user IDs.
 Before any real-money/crypto functionality, obtain legal review and implement secure server-side balances, payments, anti-fraud controls, age and jurisdiction checks.
