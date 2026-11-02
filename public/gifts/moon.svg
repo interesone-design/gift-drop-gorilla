@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+<defs><linearGradient id="moon" x1="40" y1="24" x2="90" y2="104" gradientUnits="userSpaceOnUse"><stop stop-color="#fff3c4"/><stop offset=".45" stop-color="#ffd66e"/><stop offset="1" stop-color="#e09a2b"/></linearGradient>
+   <radialGradient id="halo" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffd66e" stop-opacity=".55"/><stop offset="70%" stop-color="#ffd66e" stop-opacity=".12"/><stop offset="100%" stop-color="#ffd66e" stop-opacity="0"/></radialGradient></defs>
+<circle cx="64" cy="64" r="52" fill="url(#halo)"/>
+   <path d="M78 20c-22 4-38 24-38 48 0 24 16 44 38 48-10 3-21 4-32 2C22 112 8 90 8 64S24 16 46 14c11-1 22 1 32 6Z" fill="url(#moon)" transform="translate(18 -6) scale(.92)"/>
+   <circle cx="42" cy="46" r="7" fill="#e09a2b" opacity=".25"/><circle cx="50" cy="78" r="10" fill="#e09a2b" opacity=".2"/><circle cx="66" cy="60" r="4" fill="#e09a2b" opacity=".22"/>
+   <path d="M96 24 L98.1 27.9 L102 30 L98.1 32.1 L96 36 L93.9 32.1 L90 30 L93.9 27.9 Z" fill="#fff3c4" opacity=".9"/><path d="M84 84 L85.4 86.6 L88 88 L85.4 89.4 L84 92 L82.6 89.4 L80 88 L82.6 86.6 Z" fill="#ffe9a8" opacity=".9"/><path d="M30 93 L31.05 94.95 L33 96 L31.05 97.05 L30 99 L28.95 97.05 L27 96 L28.95 94.95 Z" fill="#ffe9a8" opacity=".9"/>
+</svg>
