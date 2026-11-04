@@ -1,256 +1,160 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#07050d">
-<title>Gift Drop Gorilla — демо-аркада</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
-<link rel="stylesheet" href="styles.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#07050d">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Gift Drop Gorilla — demo arcade</title>
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-
-<div class="boot" id="boot">
-  <div class="boot-inner">
+  <div class="boot" id="boot">
     <div class="boot-logo"><img src="gifts/gorilla.svg" alt=""></div>
-    <div class="boot-title">GIFT DROP <b>GORILLA</b></div>
+    <div class="boot-title">Gift Drop Gorilla</div>
     <div class="boot-sub">DEMO ARCADE · TON</div>
-    <div class="boot-bar"><i></i></div>
-    <div class="boot-hint" id="bootHint">Загружаем коллекцию…</div>
+    <div class="boot-bar"><span></span></div>
   </div>
-</div>
 
-<div class="app">
-  <header class="top">
-    <button class="brand" data-go="home" aria-label="На главную">
-      <img class="brand-logo" src="gifts/gorilla.svg" alt="">
-      <span class="brand-text">GIFT DROP <b>GORILLA</b><small>demo arcade</small></span>
-    </button>
-    <div class="top-actions">
-      <button class="round-btn" data-go="leaders" aria-label="Таблица лидеров">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 5H5v2a3 3 0 0 0 3 3M16 5h3v2a3 3 0 0 1-3 3M12 13v4M9 20h6M10 17h4"/></svg>
-      </button>
-      <button class="balance" data-action="topup" aria-label="Пополнить демо-баланс">
-        <img class="coin" src="gifts/ton.svg" alt="">
-        <b id="balance">2 500</b>
-        <small>TON</small>
-      </button>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark"><img src="gifts/gorilla.svg" alt=""></span>
+      <span class="brand-text">Gift Drop <b>Gorilla</b></span>
+    </div>
+    <div class="balance-pill">
+      <img class="coin" src="gifts/ton.svg" alt="">
+      <b id="balance">100</b>
+      <small>TON</small>
     </div>
   </header>
 
-  <main>
+  <main class="pages">
     <section class="page active" id="page-home">
       <div class="hero">
-        <div class="hero-glow"></div>
-        <img class="hero-art" src="gifts/gorilla.svg" alt="">
-        <div class="hero-body">
-          <div class="eyebrow">GIFT DROP GORILLA</div>
-          <h1>Открой свой<br><em>следующий</em> дроп.</h1>
+        <div class="hero-art"><img src="gifts/gorilla.svg" alt=""></div>
+        <div class="hero-text">
+          <div class="eyebrow">DEMO ARCADE</div>
+          <h1>Открывай кейсы, играй в аркаду, собирай коллекцию</h1>
           <p>Кейсы, аркада и коллекция подарков. Всё на демо-TON — без реальных ставок и выплат.</p>
           <div class="hero-actions">
-            <button class="btn" data-go="cases">Выбрать кейс <span>↗</span></button>
-            <button class="btn ghost" data-go="games">Играть</button>
+            <button class="btn" data-go="cases">Открыть кейсы</button>
+            <button class="btn soft" data-go="games">Играть</button>
           </div>
         </div>
       </div>
 
-      <div class="statrow">
-        <div class="stat"><b id="statGifts">0</b><small>подарков</small></div>
-        <div class="stat"><b id="statGames">0</b><small>игр сыграно</small></div>
-        <div class="stat"><b id="statFriends">0/5</b><small>друзей</small></div>
+      <div class="stats">
+        <div class="stat"><b id="statGifts">0</b><small>Подарков</small></div>
+        <div class="stat"><b id="statGames">0</b><small>Игр</small></div>
+        <div class="stat"><b id="statFriends">0/5</b><small>Друзей</small></div>
       </div>
 
-      <div class="head">
-        <div><h2>Быстрый старт</h2><p>Куда пойдём сегодня?</p></div>
-      </div>
-      <div class="split">
-        <button class="quick" data-go="cases">
-          <span class="quick-art"><img src="gifts/gift.svg" alt=""></span>
-          <b>Кейсы</b><small>10 коллекций</small>
-        </button>
-        <button class="quick" data-go="games">
-          <span class="quick-art"><img src="gifts/bolt.svg" alt=""></span>
-          <b>Аркада</b><small>Aviator, Лесенка…</small>
-        </button>
-      </div>
+      <div class="section-head"><h2>Популярные кейсы</h2><button class="link" data-go="cases">Все кейсы →</button></div>
+      <div class="case-row" id="homeCases"></div>
 
-      <div class="head">
-        <div><h2>Топ игроков</h2><p>Демо-рейтинг по балансу</p></div>
-        <button class="link" data-go="leaders">Все →</button>
-      </div>
-      <div class="panel list" id="homeLeaders"></div>
-
-      <p class="fine">Демо-режим: TON — виртуальные монеты внутри приложения. Это не криптовалюта и не деньги, пополнения и выводы не подключены.</p>
+      <div class="section-head"><h2>Каталог подарков</h2></div>
+      <div class="gift-grid" id="giftCatalog"></div>
     </section>
 
     <section class="page" id="page-cases">
-      <div class="head">
-        <div><h2>Кейсы</h2><p>10 коллекций — от простых до ультра</p></div>
-        <span class="pill">DROP</span>
+      <div class="page-head">
+        <div><h2>Кейсы</h2><p class="muted">Открывай и получай подарки</p></div>
       </div>
-      <div class="casegrid" id="caseGrid"></div>
-      <p class="fine">Шансы выпадения указаны внутри кейса. Все предметы и цены — демонстрационные.</p>
+      <div class="case-grid" id="caseGrid"></div>
     </section>
 
     <section class="page" id="page-games">
-      <div class="head">
-        <div><h2>Аркада</h2><p>Играй ради эмоций — используй демо-TON</p></div>
-        <span class="pill">LIVE</span>
+      <div class="page-head">
+        <div><h2>Аркада</h2><p class="muted">Играй ради эмоций — используй демо-TON</p></div>
       </div>
-      <div class="gamecards">
-        <button class="gamecard" data-action="game" data-game="aviator">
-          <span class="game-art aviator-art"><img src="gifts/plane.svg" alt=""><span class="game-badge hot">CRASH</span></span>
-          <span class="game-info">
-            <h3>Aviator</h3>
-            <p>Множитель растёт — забери до того, как самолёт улетит.</p>
-            <span class="game-meta"><span>×1.01 – ×80</span><span>быстрый раунд</span></span>
-          </span>
-          <span class="game-play">Играть</span>
+      <div class="game-grid">
+        <button class="game-card gc-aviator" data-action="open-aviator">
+          <div class="game-art"><img src="gifts/plane.svg" alt=""></div>
+          <div class="game-info"><h3>Aviator</h3><p>Успей забрать до краша</p><span class="tag">до ×80</span></div>
         </button>
-
-        <button class="gamecard" data-action="game" data-game="ladder">
-          <span class="game-art ladder-art"><img src="gifts/ladder.svg" alt=""><span class="game-badge gold">ХИТ</span></span>
-          <span class="game-info">
-            <h3>Лесенка</h3>
-            <p>Поднимайся по ступеням, обходи камни и забирай выигрыш.</p>
-            <span class="game-meta"><span>10 ступеней</span><span>до ×244</span></span>
-          </span>
-          <span class="game-play">Играть</span>
+        <button class="game-card gc-ladder" data-action="open-ladder">
+          <div class="game-art"><img src="gifts/ladder.svg" alt=""></div>
+          <div class="game-info"><h3>Лесенка</h3><p>Поднимайся по ступеням</p><span class="tag">до ×120</span></div>
         </button>
-
-        <button class="gamecard" data-action="game" data-game="upgrade">
-          <span class="game-art upgrade-art"><img src="gifts/bolt.svg" alt=""><span class="game-badge">UP</span></span>
-          <span class="game-info">
-            <h3>Upgrade</h3>
-            <p>Прокрути ленту и обменяй предмет на более ценный.</p>
-            <span class="game-meta"><span>×1.5 – ×10</span><span>шанс виден</span></span>
-          </span>
-          <span class="game-play">Играть</span>
+        <button class="game-card gc-upgrade" data-action="open-upgrade">
+          <div class="game-art"><img src="gifts/bolt.svg" alt=""></div>
+          <div class="game-info"><h3>Upgrade</h3><p>Улучшай предметы</p><span class="tag">×1.5–×10</span></div>
         </button>
-
-        <button class="gamecard" data-action="game" data-game="arena">
-          <span class="game-art arena-art"><img src="gifts/arena.svg" alt=""><span class="game-badge">FREE</span></span>
-          <span class="game-info">
-            <h3>Gift Arena</h3>
-            <p>Демо-розыгрыш подарка с равными шансами для всех.</p>
-            <span class="game-meta"><span>2–10 игроков</span><span>без ставки</span></span>
-          </span>
-          <span class="game-play">Играть</span>
+        <button class="game-card gc-arena" data-action="open-arena">
+          <div class="game-art"><img src="gifts/arena.svg" alt=""></div>
+          <div class="game-info"><h3>Gift Arena</h3><p>Розыгрыш между игроками</p><span class="tag">до ×10</span></div>
         </button>
       </div>
       <p class="fine">Все игры работают на виртуальных TON. Результаты случайные и демонстрационные.</p>
     </section>
 
     <section class="page" id="page-inventory">
-      <div class="head">
-        <div><h2>Инвентарь</h2><p>Все предметы, которые ты получил</p></div>
-        <button class="link" data-go="gifts">Каталог →</button>
+      <div class="page-head">
+        <div><h2>Инвентарь</h2><p class="muted">Твои предметы</p></div>
+        <div class="inv-value-wrap"><b class="inv-value" id="inventoryValue">0 TON</b></div>
       </div>
-      <div class="panel inv-summary">
-        <div>
-          <div class="muted">Общая демо-ценность</div>
-          <b class="inv-value" id="inventoryValue">0 TON</b>
-        </div>
-        <div class="row">
-          <button class="btn soft" data-go="gifts">Каталог</button>
-          <button class="btn" data-action="game" data-game="upgrade">Upgrade ↗</button>
-        </div>
-      </div>
-      <div class="giftgrid" id="inventoryGrid"></div>
+      <div class="gift-grid" id="inventoryGrid"></div>
     </section>
 
     <section class="page" id="page-earn">
-      <div class="head">
-        <div><h2>Заработок</h2><p>Друзья, задания и демо-вывод</p></div>
-        <span class="pill">DEMO</span>
+      <div class="page-head"><div><h2>Заработок</h2><p class="muted">Демо-задания и пополнение</p></div></div>
+
+      <div class="card topup-card">
+        <div class="topup-head">
+          <div><h3>Демо-пополнение</h3><p class="muted">Добавляет виртуальные TON для теста</p></div>
+          <div class="topup-balance"><small>Баланс</small><b id="topupBalance">0</b></div>
+        </div>
+        <div class="topup-grid">
+          <button data-action="topup-add" data-amount="10">+10<small>ДЕМО</small></button>
+          <button data-action="topup-add" data-amount="25">+25<small>ДЕМО</small></button>
+          <button data-action="topup-add" data-amount="50">+50<small>ДЕМО</small></button>
+        </div>
+        <p class="fine">Реальных платежей нет. Кнопки ниже добавляют виртуальные TON для теста.</p>
       </div>
 
-      <div class="panel ref-card">
-        <div class="panel-title">
-          <span class="mini-art"><img src="gifts/gorilla.svg" alt=""></span>
-          <div><h3>Приглашай друзей</h3><p class="muted">+100 TON за друга · вывод откроется на 5 друзьях</p></div>
-        </div>
-        <div class="copyrow">
-          <input class="input" id="refLink" readonly value="—" aria-label="Реферальная ссылка">
-          <button class="btn soft" data-action="copy">Копировать</button>
-        </div>
-        <div class="progress"><i id="friendBar"></i></div>
-        <div class="row between">
-          <span class="muted">Приглашено: <b id="friendCount">0</b>/5</span>
-          <button class="btn ghost small" data-action="friend">+ Тест-друг</button>
-        </div>
-      </div>
-
-      <div class="panel">
+      <div class="card">
         <h3>Задания</h3>
-        <div class="tasks" id="taskList"></div>
+        <div id="taskList"></div>
       </div>
 
-      <div class="panel withdraw-card">
+      <div class="card">
+        <div class="ref-head">
+          <div><h3>Приглашай друзей</h3><p class="muted">+1 TON за друга · вывод откроется на 5 друзьях</p></div>
+          <button class="btn soft small" data-action="add-friend">+ Тест-друг</button>
+        </div>
+        <div class="ref-box">
+          <input class="input" id="refLink" readonly value="https://t.me/your_bot?start=GDG-XXXX">
+          <button class="btn small" data-action="copy-ref">Копировать</button>
+        </div>
+        <div class="friends-bar"><span id="friendsBar" style="width:0%"></span></div>
+        <p class="muted" id="friendsText">Друзей: 0/5</p>
+      </div>
+
+      <div class="card">
         <h3>Вывод</h3>
-        <p class="muted" id="withdrawText">Откроется после 5 друзей.</p>
+        <p class="muted">Вывод открывается после 5 друзей. В демо кнопка просто показывает статус.</p>
         <button class="btn soft wide" id="withdrawBtn" data-action="withdraw">Вывести TON</button>
       </div>
-
-      <div class="panel">
-        <h3>Демо-пополнение</h3>
-        <p class="muted">Реальных платежей нет. Кнопки ниже добавляют виртуальные TON для теста.</p>
-        <button class="btn wide" data-action="topup">Пополнить демо-баланс</button>
-      </div>
-
-      <p class="fine">Приглашения и задания в этой версии демонстрационные. Реальная проверка друзей и выплаты не подключены.</p>
     </section>
 
     <section class="page" id="page-leaders">
-      <div class="head">
-        <div><h2>Лидеры</h2><p>Игроки с наибольшим демо-балансом</p></div>
-        <span class="pill">TOP 20</span>
-      </div>
-      <div class="panel list" id="leaderList"></div>
-      <p class="fine">Это локальный демо-рейтинг: твой профиль хранится в браузере, остальные записи — примеры. Для общего рейтинга нужен сервер и база данных.</p>
-    </section>
-
-    <section class="page" id="page-gifts">
-      <div class="head">
-        <div><h2>Каталог</h2><p>Все предметы и их демо-ценность</p></div>
-        <button class="link" data-go="inventory">Инвентарь →</button>
-      </div>
-      <div class="giftgrid" id="giftCatalog"></div>
-      <p class="fine">Ценность предметов виртуальная и нужна только для механик кейсов и Upgrade.</p>
+      <div class="page-head"><div><h2>Рейтинг</h2><p class="muted">Топ игроков (демо)</p></div></div>
+      <div class="leader-list" id="leaderList"></div>
     </section>
   </main>
-</div>
 
-<nav class="tabbar" aria-label="Основная навигация">
-  <button class="tab active" data-page="home">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1v-9.5Z"/></svg>
-    <span>Главная</span>
-  </button>
-  <button class="tab" data-page="cases">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M3 11h18M9 7V5h6v2M12 11v9"/></svg>
-    <span>Кейсы</span>
-  </button>
-  <button class="tab" data-page="games">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="7" width="19" height="10" rx="5"/><path d="M7 10v4M5 12h4"/><circle cx="16" cy="11" r="1"/><circle cx="18" cy="13" r="1"/></svg>
-    <span>Игры</span>
-  </button>
-  <button class="tab" data-page="inventory">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
-    <span>Инвентарь</span>
-  </button>
-  <button class="tab" data-page="earn">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/><path d="M3 7V6a2 2 0 0 1 2-2h11"/><circle cx="17" cy="13.5" r="1.2"/></svg>
-    <span>Заработок</span>
-  </button>
-</nav>
+  <nav class="bottom-nav">
+    <button class="tab active" data-page="home"><span class="tab-ico"><img src="gifts/gift.svg" alt=""></span><span>Главная</span></button>
+    <button class="tab" data-page="cases"><span class="tab-ico"><img src="gifts/diamond.svg" alt=""></span><span>Кейсы</span></button>
+    <button class="tab" data-page="games"><span class="tab-ico"><img src="gifts/bolt.svg" alt=""></span><span>Игры</span></button>
+    <button class="tab" data-page="inventory"><span class="tab-ico"><img src="gifts/crown.svg" alt=""></span><span>Инвентарь</span></button>
+    <button class="tab" data-page="earn"><span class="tab-ico"><img src="gifts/gift.svg" alt=""></span><span>Заработок</span></button>
+  </nav>
 
-<div class="modal" id="modal" aria-hidden="true">
-  <div class="modal-backdrop" data-action="close"></div>
-  <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
-</div>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="toast" id="toast"></div>
+  <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 
-<script src="app.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
