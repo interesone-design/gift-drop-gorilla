@@ -18,8 +18,9 @@ try {
 /* ---------------- helpers ---------------- */
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
-const nf = new Intl.NumberFormat('ru-RU');
-const fmt = (n) => nf.format(Math.floor(Number(n) || 0));
+const nf = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 });
+const fmt = (n) => nf.format(Number(n) || 0);
+const roundTon = (n) => Math.round((Number(n) || 0) * 100) / 100;
 const fmtMult = (m) => (Number(m) >= 100 ? Number(m).toFixed(0) : Number(m).toFixed(2)) + '×';
 const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
 const COIN = '<img class="coin" src="gifts/ton.svg" alt="">';
@@ -36,102 +37,102 @@ function toast(text) {
 
 /* ---------------- data ---------------- */
 const GIFTS = [
-  { id: 'clover', name: 'Lucky Clover', value: 80, rarity: 'Common', img: 'gifts/clover.svg' },
-  { id: 'balloon', name: 'Balloon', value: 120, rarity: 'Common', img: 'gifts/balloon.svg' },
-  { id: 'teddy', name: 'Teddy Bear', value: 180, rarity: 'Common', img: 'gifts/teddy.svg' },
-  { id: 'gift', name: 'Gift Box', value: 250, rarity: 'Common', img: 'gifts/gift.svg' },
-  { id: 'diamond', name: 'Blue Diamond', value: 500, rarity: 'Rare', img: 'gifts/diamond.svg' },
-  { id: 'moon', name: 'Moon', value: 850, rarity: 'Rare', img: 'gifts/moon.svg' },
-  { id: 'rocket', name: 'Rocket', value: 1200, rarity: 'Rare', img: 'gifts/rocket.svg' },
-  { id: 'ufo', name: 'UFO', value: 1800, rarity: 'Epic', img: 'gifts/ufo.svg' },
-  { id: 'crown', name: 'Crown', value: 3000, rarity: 'Epic', img: 'gifts/crown.svg' },
-  { id: 'ring', name: 'Ring', value: 4500, rarity: 'Epic', img: 'gifts/ring.svg' },
-  { id: 'dragon', name: 'Dragon', value: 8000, rarity: 'Mythic', img: 'gifts/dragon.svg' },
-  { id: 'cosmos', name: 'Cosmos', value: 15000, rarity: 'Ultra', img: 'gifts/cosmos.svg' },
-  { id: 'gorilla', name: 'Golden Gorilla', value: 25000, rarity: 'Ultra', img: 'gifts/gorilla.svg' }
+  { id: 'clover', name: 'Lucky Clover', value: 0.8, rarity: 'Common', img: 'gifts/clover.svg' },
+  { id: 'balloon', name: 'Balloon', value: 1.2, rarity: 'Common', img: 'gifts/balloon.svg' },
+  { id: 'teddy', name: 'Teddy Bear', value: 1.8, rarity: 'Common', img: 'gifts/teddy.svg' },
+  { id: 'gift', name: 'Gift Box', value: 2.5, rarity: 'Common', img: 'gifts/gift.svg' },
+  { id: 'diamond', name: 'Blue Diamond', value: 5, rarity: 'Rare', img: 'gifts/diamond.svg' },
+  { id: 'moon', name: 'Moon', value: 8.5, rarity: 'Rare', img: 'gifts/moon.svg' },
+  { id: 'rocket', name: 'Rocket', value: 12, rarity: 'Rare', img: 'gifts/rocket.svg' },
+  { id: 'ufo', name: 'UFO', value: 18, rarity: 'Epic', img: 'gifts/ufo.svg' },
+  { id: 'crown', name: 'Crown', value: 30, rarity: 'Epic', img: 'gifts/crown.svg' },
+  { id: 'ring', name: 'Ring', value: 45, rarity: 'Epic', img: 'gifts/ring.svg' },
+  { id: 'dragon', name: 'Dragon', value: 80, rarity: 'Mythic', img: 'gifts/dragon.svg' },
+  { id: 'cosmos', name: 'Cosmos', value: 150, rarity: 'Ultra', img: 'gifts/cosmos.svg' },
+  { id: 'gorilla', name: 'Golden Gorilla', value: 250, rarity: 'Ultra', img: 'gifts/gorilla.svg' }
 ];
 const GIFT_BY_ID = Object.fromEntries(GIFTS.map((g) => [g.id, g]));
 
 const CASES = [
   {
-    id: 'starter', name: 'Starter Drop', price: 160, rarity: 'COMMON', art: 'gift',
+    id: 'starter', name: 'Starter Drop', price: 1.6, rarity: 'COMMON', art: 'gift',
     desc: 'Первый шаг в коллекцию',
     pool: [{ id: 'clover', w: 40 }, { id: 'balloon', w: 28 }, { id: 'teddy', w: 18 }, { id: 'gift', w: 10 }, { id: 'diamond', w: 4 }]
   },
   {
-    id: 'lucky', name: 'Lucky Box', price: 260, rarity: 'COMMON', art: 'clover',
+    id: 'lucky', name: 'Lucky Box', price: 2.6, rarity: 'COMMON', art: 'clover',
     desc: 'Немного удачи',
     pool: [{ id: 'clover', w: 15 }, { id: 'balloon', w: 20 }, { id: 'teddy', w: 25 }, { id: 'gift', w: 25 }, { id: 'diamond', w: 10 }, { id: 'moon', w: 5 }]
   },
   {
-    id: 'neon', name: 'Neon Case', price: 560, rarity: 'RARE', art: 'diamond',
+    id: 'neon', name: 'Neon Case', price: 5.6, rarity: 'RARE', art: 'diamond',
     desc: 'Яркие редкие предметы',
     pool: [{ id: 'balloon', w: 10 }, { id: 'teddy', w: 15 }, { id: 'gift', w: 20 }, { id: 'diamond', w: 25 }, { id: 'moon', w: 20 }, { id: 'rocket', w: 10 }]
   },
   {
-    id: 'moon', name: 'Moon Case', price: 900, rarity: 'RARE', art: 'moon',
+    id: 'moon', name: 'Moon Case', price: 9, rarity: 'RARE', art: 'moon',
     desc: 'Ночная коллекция',
     pool: [{ id: 'teddy', w: 8 }, { id: 'gift', w: 12 }, { id: 'diamond', w: 20 }, { id: 'moon', w: 30 }, { id: 'rocket', w: 20 }, { id: 'ufo', w: 10 }]
   },
   {
-    id: 'rocket', name: 'Rocket Case', price: 1500, rarity: 'EPIC', art: 'rocket',
+    id: 'rocket', name: 'Rocket Case', price: 15, rarity: 'EPIC', art: 'rocket',
     desc: 'Для больших мечтаний',
     pool: [{ id: 'gift', w: 5 }, { id: 'diamond', w: 12 }, { id: 'moon', w: 18 }, { id: 'rocket', w: 30 }, { id: 'ufo', w: 25 }, { id: 'crown', w: 10 }]
   },
   {
-    id: 'royal', name: 'Royal Case', price: 2400, rarity: 'EPIC', art: 'crown',
+    id: 'royal', name: 'Royal Case', price: 24, rarity: 'EPIC', art: 'crown',
     desc: 'Королевские предметы',
     pool: [{ id: 'diamond', w: 5 }, { id: 'moon', w: 10 }, { id: 'rocket', w: 20 }, { id: 'ufo', w: 25 }, { id: 'crown', w: 30 }, { id: 'ring', w: 10 }]
   },
   {
-    id: 'vault', name: 'Diamond Vault', price: 4100, rarity: 'EPIC', art: 'diamond',
+    id: 'vault', name: 'Diamond Vault', price: 41, rarity: 'EPIC', art: 'diamond',
     desc: 'Бриллиантовый набор',
     pool: [{ id: 'moon', w: 5 }, { id: 'rocket', w: 10 }, { id: 'ufo', w: 15 }, { id: 'crown', w: 25 }, { id: 'ring', w: 30 }, { id: 'dragon', w: 15 }]
   },
   {
-    id: 'mythic', name: 'Mythic Chest', price: 7400, rarity: 'MYTHIC', art: 'dragon',
+    id: 'mythic', name: 'Mythic Chest', price: 74, rarity: 'MYTHIC', art: 'dragon',
     desc: 'Очень редкая коллекция',
     pool: [{ id: 'rocket', w: 5 }, { id: 'ufo', w: 10 }, { id: 'crown', w: 15 }, { id: 'ring', w: 20 }, { id: 'dragon', w: 35 }, { id: 'cosmos', w: 15 }]
   },
   {
-    id: 'gold', name: 'Gorilla Gold', price: 11400, rarity: 'MYTHIC', art: 'gorilla',
+    id: 'gold', name: 'Gorilla Gold', price: 114, rarity: 'MYTHIC', art: 'gorilla',
     desc: 'Золотой дроп',
     pool: [{ id: 'ufo', w: 5 }, { id: 'crown', w: 12 }, { id: 'ring', w: 15 }, { id: 'dragon', w: 30 }, { id: 'cosmos', w: 28 }, { id: 'gorilla', w: 10 }]
   },
   {
-    id: 'genesis', name: 'Genesis Ultra', price: 15000, rarity: 'ULTRA', art: 'cosmos',
+    id: 'genesis', name: 'Genesis Ultra', price: 150, rarity: 'ULTRA', art: 'cosmos',
     desc: 'Самая редкая коллекция',
     pool: [{ id: 'crown', w: 5 }, { id: 'ring', w: 10 }, { id: 'dragon', w: 25 }, { id: 'cosmos', w: 40 }, { id: 'gorilla', w: 20 }]
   }
 ];
 
 const LEADERS = [
-  { name: 'GreenFox', coins: 18250 },
-  { name: 'luna.ton', coins: 14900 },
-  { name: 'GorillaFan', coins: 12150 },
-  { name: 'neonboy', coins: 9700 },
-  { name: 'GiftHunter', coins: 8200 },
-  { name: 'star_drop', coins: 7450 },
-  { name: 'Mira', coins: 6100 },
-  { name: 'TONRunner', coins: 5200 },
-  { name: 'kitalaka', coins: 4350 },
-  { name: 'Roma Gorin', coins: 3600 },
-  { name: 'drop_master', coins: 2900 },
-  { name: 'violet.ton', coins: 2100 }
+  { name: 'GreenFox', coins: 182.5 },
+  { name: 'luna.ton', coins: 149 },
+  { name: 'GorillaFan', coins: 121.5 },
+  { name: 'neonboy', coins: 97 },
+  { name: 'GiftHunter', coins: 82 },
+  { name: 'star_drop', coins: 74.5 },
+  { name: 'Mira', coins: 61 },
+  { name: 'TONRunner', coins: 52 },
+  { name: 'kitalaka', coins: 43.5 },
+  { name: 'Roma Gorin', coins: 36 },
+  { name: 'drop_master', coins: 29 },
+  { name: 'violet.ton', coins: 21 }
 ];
 
 const TASKS = [
-  { id: 'channel', title: 'Подписаться на канал', desc: '+150 TON · проверка демонстрационная', amount: 150, art: 'gifts/gift.svg' },
-  { id: 'case', title: 'Открыть первый кейс', desc: '+100 TON · открой любой кейс', amount: 100, art: 'gifts/clover.svg', ready: () => state.casesOpened > 0 },
-  { id: 'game', title: 'Сыграть в любую игру', desc: '+100 TON · Aviator, Лесенка или Upgrade', amount: 100, art: 'gifts/bolt.svg', ready: () => state.gamesPlayed > 0 }
+  { id: 'channel', title: 'Подписаться на канал', desc: '+2 TON · проверка демонстрационная', amount: 2, art: 'gifts/gift.svg' },
+  { id: 'case', title: 'Открыть первый кейс', desc: '+1 TON · открой любой кейс', amount: 1, art: 'gifts/clover.svg', ready: () => state.casesOpened > 0 },
+  { id: 'game', title: 'Сыграть в любую игру', desc: '+1 TON · Aviator, Лесенка или Upgrade', amount: 1, art: 'gifts/bolt.svg', ready: () => state.gamesPlayed > 0 }
 ];
 
 const ARENA_NAMES = ['neonboy', 'luna.ton', 'GorillaFan', 'star_drop', 'Mira', 'TONRunner', 'kitalaka', 'Roma Gorin', 'GiftHunter'];
 
 /* ---------------- state ---------------- */
-const STORE_KEY = 'gdg_v3_state';
+const STORE_KEY = 'gdg_v4_state';
 const DEFAULT_STATE = {
-  coins: 2500,
+  coins: 100,
   inventory: [],
   friends: 0,
   tasks: {},
@@ -469,7 +470,7 @@ function openCase(id) {
 
 /* ---------------- aviator ---------------- */
 const GROWTH = 0.00013;
-let aviatorBet = 100;
+let aviatorBet = 1;
 let aviatorHistory = [1.24, 2.71, 1.08, 5.42, 1.91, 3.35, 1.12, 9.7];
 const planeImg = new Image();
 planeImg.src = 'gifts/plane.svg';
@@ -516,7 +517,6 @@ function drawAviator(t, m, crash) {
   };
   const xOf = (tt) => padL + (1 - Math.exp(-tt / 9000)) * (w - padL - padR);
 
-  // фон: звёзды скорости
   const stars = (aviator && aviator.stars) || [];
   const speed = t / 1000;
   for (const st of stars) {
@@ -528,7 +528,6 @@ function drawAviator(t, m, crash) {
   }
   ctx.globalAlpha = 1;
 
-  // сетка
   const marks = [1.5, 2, 3, 5, 10, 20, 50, 100].filter((v) => v <= maxM);
   ctx.font = '9px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
   ctx.textAlign = 'left';
@@ -553,7 +552,6 @@ function drawAviator(t, m, crash) {
     ctx.stroke();
   }
 
-  // кривая
   const N = 96;
   const pts = [];
   for (let i = 0; i <= N; i++) {
@@ -594,7 +592,6 @@ function drawAviator(t, m, crash) {
   const back = pts[Math.max(0, pts.length - 8)] || p;
   const angle = Math.max(-0.92, Math.min(-0.02, Math.atan2(p[1] - back[1], Math.max(8, p[0] - back[0]))));
 
-  // хвост
   const tail = ctx.createLinearGradient(p[0] - 58 * Math.cos(angle), p[1] - 58 * Math.sin(angle), p[0], p[1]);
   tail.addColorStop(0, 'rgba(255,120,90,0)');
   tail.addColorStop(1, 'rgba(255,190,130,.6)');
@@ -606,7 +603,6 @@ function drawAviator(t, m, crash) {
   ctx.lineTo(p[0] - 9 * Math.cos(angle), p[1] - 9 * Math.sin(angle));
   ctx.stroke();
 
-  // свечение под самолётом
   const pulse = 28 + Math.sin(t / 140) * 4;
   const glow = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], pulse);
   glow.addColorStop(0, 'rgba(255,209,102,.44)');
@@ -616,7 +612,6 @@ function drawAviator(t, m, crash) {
   ctx.arc(p[0], p[1], pulse, 0, Math.PI * 2);
   ctx.fill();
 
-  // самолёт
   ctx.save();
   ctx.translate(p[0], p[1]);
   ctx.rotate(angle);
@@ -652,7 +647,7 @@ function aviatorLoop(now) {
   const label = $('#aviMult');
   if (label) label.textContent = fmtMult(m);
   const payout = $('#aviWin');
-  if (payout) payout.textContent = '+' + fmt(Math.floor(aviator.bet * m)) + ' TON';
+  if (payout) payout.textContent = '+' + fmt(roundTon(aviator.bet * m)) + ' TON';
   drawAviator(t, m, aviator.crash);
   aviator.raf = requestAnimationFrame(aviatorLoop);
 }
@@ -698,7 +693,7 @@ function aviatorCash() {
   if (!a || a.phase !== 'flying') return;
   a.phase = 'cashed';
   if (a.raf) cancelAnimationFrame(a.raf);
-  const win = Math.floor(a.bet * a.mult);
+  const win = roundTon(a.bet * a.mult);
   state.coins += win;
   state.gamesPlayed += 1;
 
@@ -761,7 +756,7 @@ function startAviator() {
 
 function setAviatorBet(value) {
   if (!aviator || aviator.phase === 'flying') return;
-  aviator.bet = clamp(Math.round(value), 10, 5000);
+  aviator.bet = clamp(roundTon(value), 1, 100);
   aviatorBet = aviator.bet;
   const el = $('#aviBet');
   if (el) el.textContent = fmt(aviator.bet) + ' TON';
@@ -791,778 +786,35 @@ function openAviator() {
     </div>
     <div class="avi-controls">
       <div class="avi-betrow">
-        <button class="stepbtn" data-action="avi-bet" data-delta="-100" aria-label="Уменьшить ставку">−</button>
+        <button class="stepbtn" data-action="avi-bet" data-delta="-1" aria-label="Уменьшить ставку">−</button>
         <div class="bet-box"><small>Ставка</small><b id="aviBet">${fmt(aviatorBet)} TON</b></div>
-        <button class="stepbtn" data-action="avi-bet" data-delta="100" aria-label="Увеличить ставку">+</button>
+        <button class="stepbtn" data-action="avi-bet" data-delta="1" aria-label="Увеличить ставку">+</button>
       </div>
       <div class="quick-bets">
-        ${[50, 100, 250, 500, 1000].map((v) => `<button data-action="avi-quick" data-value="${v}">${v}</button>`).join('')}
+        ${[1, 2, 5, 10, 25].map((v) => `<button data-action="avi-quick" data-value="${v}">${v}</button>`).join('')}
       </div>
       <div class="avi-actions">
-        <button class="btn" id="aviStart" data-action="avi-start">Старт</button>
-        <button class="btn soft" id="aviCash" data-action="avi-cash" disabled>Забрать</button>
+        <button class="btn wide" id="aviStart" data-action="avi-start">Старт</button>
+        <button class="btn soft wide" id="aviCash" data-action="avi-cash" disabled>Забрать</button>
       </div>
     </div>
-    <p class="fine">Демо-режим: самолёт улетает в случайный момент. Множитель до ×80, ставка сгорает при краше.</p>
   `);
 
-  requestAnimationFrame(() => {
-    if (!$('#aviCanvas')) return;
-    aviator = {
-      bet: aviatorBet, phase: 'idle', mult: 1, crash: 4, start: 0, raf: 0,
-      stars: Array.from({ length: 36 }, () => ({
-        x: Math.random(), y: Math.random(),
-        s: Math.random() * 1.1 + 0.4,
-        v: Math.random() * 0.8 + 0.3
-      }))
-    };
+  aviator = {
+    phase: 'idle',
+    bet: aviatorBet,
+    crash: 0,
+    mult: 1,
+    start: 0,
+    raf: 0,
+    stars: Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), v: Math.random(), s: Math.random() }))
+  };
+  renderAviHistory();
+  const canvas = $('#aviCanvas');
+  if (canvas) {
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = Math.round(rect.width * (window.devicePixelRatio || 1));
+    canvas.height = Math.round(rect.height * (window.devicePixelRatio || 1));
     drawAviator(0, 1, 4);
-    renderAviHistory();
-    const overlay = $('#aviOverlay');
-    if (overlay) {
-      overlay.className = 'avi-overlay show';
-      overlay.innerHTML = '<div class="avi-hint">Сделай ставку и нажми «Старт»<br>Забери выигрыш до краша</div>';
-    }
-  });
-}/* ---------------- ladder ---------------- */
-function comb(n, k) {
-  if (k < 0 || k > n) return 0;
-  let result = 1;
-  for (let i = 1; i <= k; i++) result = (result * (n - k + i)) / i;
-  return result;
-}
-
-function ladderMults(stones) {
-  const total = comb(10, stones);
-  const out = [];
-  for (let k = 1; k <= 10 - stones; k++) {
-    const survive = comb(10 - k, stones) / total;
-    out.push(Math.max(1.01, Math.round((0.97 / survive) * 100) / 100));
-  }
-  return out;
-}
-
-function shuffle(arr) {
-  const a = arr.slice();
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
-
-let ladderFeed = [];
-
-function randomFeed() {
-  const names = ['neonboy', 'luna.ton', 'GorillaFan', 'star_drop', 'Mira', 'TONRunner', 'kitalaka', 'Roma Gorin', 'GiftHunter'];
-  const bets = [20, 50, 100, 150, 250, 400];
-  return Array.from({ length: 6 }, () => {
-    const stones = 1 + Math.floor(Math.random() * 4);
-    const bet = bets[Math.floor(Math.random() * bets.length)];
-    const mults = ladderMults(stones);
-    const win = Math.random() < 0.45 ? Math.floor(bet * mults[Math.floor(Math.random() * mults.length)]) : 0;
-    return { name: names[Math.floor(Math.random() * names.length)], bet, stones, win };
-  });
-}
-
-function renderLadderFeed() {
-  const el = $('#ladFeed');
-  if (!el) return;
-  el.innerHTML = `
-    <div class="feed-row feed-head"><span>Игрок</span><span>Ставка</span><span>Камни</span><span>Выигрыш</span></div>
-    ${ladderFeed.slice(0, 6).map((r) => `
-      <div class="feed-row">
-        <b>${r.name}</b>
-        <span>${fmt(r.bet)}</span>
-        <span>${r.stones}</span>
-        <span class="${r.win ? 'win' : 'lose'}">${r.win ? fmt(r.win) : '—'}</span>
-      </div>`).join('')}
-  `;
-}
-
-function renderLadderBoard() {
-  const s = ladderState;
-  const rowsEl = $('#ladRows');
-  if (!s || !rowsEl) return;
-
-  let html = '';
-  for (let i = s.maxStep; i >= 1; i--) {
-    let cls = 'locked';
-
-    if (s.finished) {
-      if (s.positions.includes(i)) cls = i === s.step ? 'hit boom' : 'hit';
-      else if (i <= s.step) cls = 'safe';
-    } else if (s.active) {
-      if (i < s.step) cls = 'passed';
-      else if (i === s.step) cls = 'current';
-    } else if (i <= s.step) {
-      cls = 'passed';
-    }
-    if (i === s.maxStep && !s.active && !s.finished) cls += ' summit';
-
-    const mult = s.mults[i - 1];
-    let note = '—';
-    if (cls.includes('hit')) note = 'камень';
-    else if (cls.includes('safe') || cls.includes('passed')) note = 'пройдено';
-    else if (cls.includes('current')) note = 'ты здесь';
-    else if (s.active && i === s.step + 1) note = 'риск ' + Math.round((s.stones / (10 - s.step)) * 100) + '%';
-    else if (!s.active && !s.finished) note = 'риск ' + Math.round((s.stones / (11 - i)) * 100) + '%';
-
-    html += `
-      <div class="lad-row ${cls}" data-step="${i}">
-        <span class="lad-num">${i}</span>
-        <span class="lad-mult">${mult ? fmtMult(mult) : '—'}</span>
-        <span class="lad-note">${note}</span>
-      </div>`;
-  }
-  rowsEl.innerHTML = html;
-
-  const marker = $('#ladMarker');
-  const target = s.step > 0 ? rowsEl.querySelector(`[data-step="${s.step}"]`) : $('#ladStart');
-  if (marker && target) {
-    const size = marker.offsetHeight || 32;
-    const top = target.offsetTop + (target.offsetHeight - size) / 2;
-    marker.style.transform = `translateY(${top}px)`;
   }
 }
-
-function renderLadderInfo() {
-  const s = ladderState;
-  if (!s) return;
-  const mult = s.step > 0 ? (s.mults[s.step - 1] || 1) : 1;
-  const multEl = $('#ladMult');
-  const winEl = $('#ladWin');
-  const riskEl = $('#ladRisk');
-  if (multEl) multEl.textContent = fmtMult(mult);
-  if (winEl) winEl.textContent = fmt(s.step > 0 ? Math.floor(s.bet * mult) : 0) + ' TON';
-  if (riskEl) riskEl.textContent = s.active ? Math.round((s.stones / (10 - s.step)) * 100) + '%' : '—';
-}
-
-function renderLadderControls() {
-  const s = ladderState;
-  const el = $('#ladControls');
-  if (!s || !el) return;
-
-  if (s.finished) {
-    const win = s.lastWin;
-    el.innerHTML = `
-      <div class="lad-result ${win ? 'win' : 'lose'}">
-        ${win ? `Забрано ${fmt(win)} TON · ${fmtMult(s.lastMult)}` : `Ставка сгорела на камне · −${fmt(s.bet)} TON`}
-      </div>
-      <button class="btn wide" data-action="lad-reset">Ещё раунд</button>`;
-    return;
-  }
-
-  if (s.active) {
-    const mult = s.step > 0 ? s.mults[s.step - 1] : 1;
-    const win = Math.floor(s.bet * mult);
-    el.innerHTML = `
-      <div class="lad-actions">
-        <button class="btn" data-action="lad-up">Подняться ↑</button>
-        <button class="btn soft" data-action="lad-cash" ${s.step === 0 ? 'disabled' : ''}>Забрать ${fmt(win)}</button>
-      </div>
-      <p class="fine" style="margin-top:8px">${s.step === 0 ? 'Первый шаг уже может встретить камень.' : `Следующий шаг: риск ${Math.round((s.stones / (10 - s.step)) * 100)}%.`}</p>`;
-    return;
-  }
-
-  el.innerHTML = `
-    <label class="label">Ставка</label>
-    <div class="copyrow" style="margin-top:0">
-      <input class="input" id="ladBet" type="number" min="10" max="5000" value="${s.bet}" aria-label="Ставка">
-      <button class="btn soft" data-action="lad-max">MAX</button>
-    </div>
-    <div class="quick-bets" style="margin-top:7px">
-      ${[50, 100, 250, 500].map((v) => `<button data-action="lad-bet" data-value="${v}">${v}</button>`).join('')}
-    </div>
-    <label class="label">Камней на лестнице</label>
-    <div class="lad-stones">
-      ${[1, 2, 3, 4, 5].map((n) => {
-        const max = ladderMults(n)[10 - n - 1];
-        return `
-        <button class="lad-stone ${s.stones === n ? 'on' : ''}" data-action="lad-stones" data-stones="${n}">
-          <b>${n}</b><small>до ${fmtMult(max)}</small>
-        </button>`;
-      }).join('')}
-    </div>
-    <p class="fine" style="margin:8px 2px 0">Больше камней — выше множитель и выше риск на каждом шаге.</p>
-    <button class="btn wide" data-action="lad-start" style="margin-top:9px">Начать раунд</button>`;
-}
-
-function renderLadderAll() {
-  renderLadderBoard();
-  renderLadderInfo();
-  renderLadderControls();
-  renderLadderFeed();
-}
-
-function openLadder() {
-  openModal(`
-    <div class="sheet-head">
-      <div><div class="eyebrow">ARCADE / LADDER</div><h2>Лесенка</h2></div>
-      <button class="x" data-action="close" aria-label="Закрыть">✕</button>
-    </div>
-    <div class="lad-top">
-      <div class="lad-metric"><small>Множитель</small><b id="ladMult">1.00×</b></div>
-      <div class="lad-metric"><small>Заберёшь</small><b class="gold" id="ladWin">0 TON</b></div>
-      <div class="lad-metric"><small>Риск шага</small><b id="ladRisk">—</b></div>
-    </div>
-    <div class="lad-board">
-      <div class="lad-marker" id="ladMarker"><img src="gifts/gorilla.svg" alt=""></div>
-      <div id="ladRows"></div>
-      <div class="lad-start" id="ladStart">СТАРТ</div>
-    </div>
-    <div class="lad-controls" id="ladControls"></div>
-    <div class="lad-feed">
-      <h3>Последние раунды</h3>
-      <div id="ladFeed"></div>
-    </div>
-    <p class="fine">Выбирай количество камней: чем их больше, тем выше множитель и риск. Наступил на камень — ставка сгорела. Дошёл до вершины — выигрыш забирается автоматически.</p>
-  `);
-
-  ladderState = {
-    bet: 100,
-    stones: 2,
-    step: 0,
-    active: false,
-    finished: false,
-    positions: [],
-    mults: ladderMults(2),
-    maxStep: 8,
-    lastWin: 0,
-    lastMult: 0
-  };
-  renderLadderAll();
-}
-
-function ladderStart() {
-  const s = ladderState;
-  if (!s || s.active || s.finished) return;
-  const input = $('#ladBet');
-  const bet = clamp(Math.floor(Number(input && input.value) || s.bet), 10, 5000);
-  if (state.coins < bet) {
-    toast('Недостаточно демо-TON');
-    return;
-  }
-  s.bet = bet;
-  state.coins -= bet;
-  s.positions = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]).slice(0, s.stones).sort((a, b) => a - b);
-  s.step = 0;
-  s.active = true;
-  s.finished = false;
-  s.lastWin = 0;
-  s.lastMult = 0;
-  save();
-  renderLadderAll();
-  toast('Раунд начался — поднимайся!');
-}
-
-function ladderUp() {
-  const s = ladderState;
-  if (!s || !s.active) return;
-  const next = s.step + 1;
-
-  if (s.positions.includes(next)) {
-    s.step = next;
-    s.active = false;
-    s.finished = true;
-    s.lastWin = 0;
-    s.lastMult = 0;
-    state.gamesPlayed += 1;
-    ladderFeed.unshift({ name: 'Ты', bet: s.bet, stones: s.stones, win: 0 });
-    ladderFeed = ladderFeed.slice(0, 8);
-    save();
-    renderLadderAll();
-    toast('Камень! Ставка сгорела');
-    return;
-  }
-
-  s.step = next;
-
-  if (s.step >= s.maxStep) {
-    const win = Math.floor(s.bet * s.mults[s.step - 1]);
-    state.coins += win;
-    state.gamesPlayed += 1;
-    s.active = false;
-    s.finished = true;
-    s.lastWin = win;
-    s.lastMult = s.mults[s.step - 1];
-    ladderFeed.unshift({ name: 'Ты', bet: s.bet, stones: s.stones, win });
-    ladderFeed = ladderFeed.slice(0, 8);
-    save();
-    renderLadderAll();
-    toast('Вершина! +' + fmt(win) + ' TON');
-    return;
-  }
-
-  renderLadderAll();
-}
-
-function ladderCash() {
-  const s = ladderState;
-  if (!s || !s.active || s.step === 0) return;
-  const mult = s.mults[s.step - 1];
-  const win = Math.floor(s.bet * mult);
-  state.coins += win;
-  state.gamesPlayed += 1;
-  s.active = false;
-  s.finished = true;
-  s.lastWin = win;
-  s.lastMult = mult;
-  ladderFeed.unshift({ name: 'Ты', bet: s.bet, stones: s.stones, win });
-  ladderFeed = ladderFeed.slice(0, 8);
-  save();
-  renderLadderAll();
-  toast('Забрано +' + fmt(win) + ' TON');
-}
-
-function ladderReset() {
-  const s = ladderState;
-  if (!s) return;
-  s.step = 0;
-  s.active = false;
-  s.finished = false;
-  s.positions = [];
-  s.lastWin = 0;
-  s.lastMult = 0;
-  renderLadderAll();
-}
-
-/* ---------------- upgrade ---------------- */
-const UP_CHANCES = { 1.5: 0.55, 2: 0.4, 3: 0.25, 5: 0.12, 10: 0.05 };
-
-function currentDonor() {
-  if (!upgradeState) return null;
-  let item = state.inventory.find((x) => x.uid === upgradeState.donor);
-  if (!item) item = state.inventory[0] || null;
-  if (item) upgradeState.donor = item.uid;
-  return item;
-}
-
-function targetFor(donor, mult) {
-  if (!donor) return null;
-  const need = donor.value * mult;
-  return GIFTS.filter((g) => g.value >= need).sort((a, b) => a.value - b.value)[0] || null;
-}
-
-function renderUpgradeDonors() {
-  const el = $('#upDonors');
-  if (!el || !upgradeState) return;
-  if (!state.inventory.length) {
-    el.innerHTML = `
-      <div class="empty">
-        <img src="gifts/gift.svg" alt="">
-        Инвентарь пуст — улучшать нечего.<br>Открой кейс, чтобы получить предмет.
-        <br><button class="btn small" data-go="cases">К кейсам</button>
-      </div>`;
-    return;
-  }
-  el.innerHTML = state.inventory.map((it) => `
-    <button class="up-donor ${it.uid === upgradeState.donor ? 'on' : ''}" data-action="up-select" data-uid="${it.uid}">
-      <img src="${it.img}" alt="">
-      <b>${it.name}</b>
-      <small>${fmt(it.value)}</small>
-    </button>`).join('');
-}
-
-function renderUpgradeTargets() {
-  const el = $('#upTargets');
-  if (!el || !upgradeState) return;
-  const donor = currentDonor();
-  el.innerHTML = [1.5, 2, 3, 5, 10].map((m) => {
-    const target = donor ? targetFor(donor, m) : null;
-    return `
-      <button class="up-target ${upgradeState.mult === m ? 'on' : ''}" data-action="up-mult" data-mult="${m}" ${target ? '' : 'disabled'}>
-        <b>×${m}</b>
-        <small class="chance">${Math.round(UP_CHANCES[m] * 100)}% шанс</small>
-        <small>${target ? fmt(target.value) + ' TON' : 'нет цели'}</small>
-      </button>`;
-  }).join('');
-}
-
-function renderUpgradePreview() {
-  const el = $('#upPreview');
-  if (!el || !upgradeState) return;
-  const donor = currentDonor();
-  if (!donor) {
-    el.innerHTML = '';
-    return;
-  }
-  const target = targetFor(donor, upgradeState.mult);
-  el.innerHTML = `
-    <div class="up-side"><img src="${donor.img}" alt=""><b>${donor.name}</b><small>${fmt(donor.value)} TON</small></div>
-    <div class="up-arrow">→</div>
-    <div class="up-side"><img src="${target ? target.img : 'gifts/stone.svg'}" alt=""><b>${target ? target.name : 'Нет цели'}</b><small>${target ? fmt(target.value) + ' TON' : 'уменьши множитель'}</small></div>`;
-}
-
-function renderUpgradeAll() {
-  renderUpgradeDonors();
-  renderUpgradeTargets();
-  renderUpgradePreview();
-  const btn = $('#upSpin');
-  if (btn) {
-    btn.disabled = !currentDonor();
-    btn.textContent = 'Крутить';
-  }
-}
-
-function openUpgrade() {
-  openModal(`
-    <div class="sheet-head">
-      <div><div class="eyebrow">ARCADE / UPGRADE</div><h2>Upgrade</h2></div>
-      <button class="x" data-action="close" aria-label="Закрыть">✕</button>
-    </div>
-    <p class="muted" style="font-size:11px">Выбери предмет и множитель. При успехе предмет заменится на более ценный, при неудаче — сгорит.</p>
-    <div class="up-donors" id="upDonors"></div>
-    <div class="up-preview" id="upPreview"></div>
-    <label class="label">Цель улучшения</label>
-    <div class="up-targets" id="upTargets"></div>
-    <div class="up-wheel">
-      <div class="up-pointer"></div>
-      <div class="up-strip" id="upStrip"></div>
-    </div>
-    <div class="up-result" id="upResult"></div>
-    <button class="btn wide" id="upSpin" data-action="up-spin">Крутить</button>
-    <p class="fine">Шанс фиксирован и виден заранее. Все предметы и ценности — демонстрационные.</p>
-  `);
-
-  upgradeState = {
-    donor: state.inventory[0] ? state.inventory[0].uid : null,
-    mult: 2,
-    spinning: false
-  };
-  renderUpgradeAll();
-}
-
-function spinUpgrade() {
-  const s = upgradeState;
-  if (!s || s.spinning) return;
-  const donor = currentDonor();
-  if (!donor) {
-    toast('В инвентаре нет предмета');
-    return;
-  }
-  const target = targetFor(donor, s.mult);
-  if (!target) {
-    toast('Для этого множителя нет цели');
-    return;
-  }
-
-  s.spinning = true;
-  const win = Math.random() < UP_CHANCES[s.mult];
-  const btn = $('#upSpin');
-  if (btn) { btn.disabled = true; btn.textContent = 'Крутим…'; }
-
-  const strip = $('#upStrip');
-  if (!strip) return;
-  const winIndex = 24;
-  const cells = [];
-  for (let i = 0; i < 32; i++) {
-    if (i === winIndex) {
-      cells.push(win ? target : GIFTS[Math.floor(Math.random() * 4)]);
-    } else {
-      cells.push(GIFTS[Math.floor(Math.random() * GIFTS.length)]);
-    }
-  }
-  strip.innerHTML = cells.map((g) => `<div class="up-cell"><img src="${g.img}" alt=""><small>${fmt(g.value)}</small></div>`).join('');
-  strip.style.transition = 'none';
-  strip.style.transform = 'translate3d(0,0,0)';
-  void strip.offsetWidth;
-  strip.style.transition = 'transform 3.6s cubic-bezier(.08,.72,.12,1)';
-
-  const width = strip.parentElement.clientWidth;
-  const offset = winIndex * 84 + 38 - width / 2;
-  requestAnimationFrame(() => {
-    strip.style.transform = `translate3d(${-offset}px,0,0)`;
-  });
-
-  upgradeTimer = setTimeout(() => finishUpgrade(donor, target, win), 3700);
-}
-
-function finishUpgrade(donor, target, win) {
-  const s = upgradeState;
-  if (!s) return;
-  state.inventory = state.inventory.filter((x) => x.uid !== donor.uid);
-  if (win) state.inventory.unshift(makeItem(target, 'Upgrade'));
-  state.gamesPlayed += 1;
-  s.spinning = false;
-  if (s.donor === donor.uid) s.donor = state.inventory[0] ? state.inventory[0].uid : null;
-  save();
-
-  const res = $('#upResult');
-  if (res) {
-    res.innerHTML = win
-      ? `<div class="win">Успех! ${target.name} · ${fmt(target.value)} TON уже в инвентаре.</div>`
-      : `<div class="lose">Неудача. ${donor.name} сгорел — в демо-режиме.</div>`;
-  }
-  const btn = $('#upSpin');
-  if (btn) {
-    btn.disabled = false;
-    btn.textContent = 'Ещё раз';
-    btn.dataset.action = 'up-again';
-  }
-  renderUpgradeDonors();
-  renderUpgradeTargets();
-  renderUpgradePreview();
-  upgradeTimer = null;
-}
-
-/* ---------------- arena ---------------- */
-function renderArenaPlayers() {
-  const el = $('#arenaPlayers');
-  if (!el || !arenaState) return;
-  const names = ['Ты', ...ARENA_NAMES].slice(0, arenaState.count);
-  el.innerHTML = names.map((n, i) => `<span class="arena-chip ${i === 0 ? 'you' : ''}">${n}</span>`).join('');
-  const msg = $('#arenaMsg');
-  if (msg) msg.textContent = `Участников: ${arenaState.count}. У каждого равный шанс — ${(100 / arenaState.count).toFixed(1)}%.`;
-}
-
-function openArena() {
-  openModal(`
-    <div class="sheet-head">
-      <div><div class="eyebrow">ARCADE / GIFT ARENA</div><h2>Gift Arena</h2></div>
-      <button class="x" data-action="close" aria-label="Закрыть">✕</button>
-    </div>
-    <div class="arena-stage">
-      <div class="arena-orb" id="arenaOrb"><img src="gifts/arena.svg" alt=""></div>
-    </div>
-    <div class="arena-players" id="arenaPlayers"></div>
-    <label class="label">Количество участников</label>
-    <div class="lad-stones">
-      ${[2, 3, 4, 5, 10].map((n) => `<button class="lad-stone ${n === 3 ? 'on' : ''}" data-action="arena-count" data-count="${n}"><b>${n}</b><small>${(100 / n).toFixed(1)}%</small></button>`).join('')}
-    </div>
-    <button class="btn wide" data-action="arena-spin" style="margin-top:10px">Запустить розыгрыш</button>
-    <p class="arena-msg" id="arenaMsg"></p>
-    <p class="fine">Демо-розыгрыш без ставки: приз виртуальный, реальные подарки не передаются.</p>
-  `);
-  arenaState = { count: 3, spinning: false };
-  renderArenaPlayers();
-}
-
-function spinArena() {
-  const s = arenaState;
-  if (!s || s.spinning) return;
-  s.spinning = true;
-
-  const orb = $('#arenaOrb');
-  if (orb) orb.classList.add('spin');
-  const msg = $('#arenaMsg');
-  if (msg) msg.textContent = 'Барабан крутится…';
-  $$('[data-action="arena-count"],[data-action="arena-spin"]').forEach((b) => { b.disabled = true; });
-
-  arenaTimer = setTimeout(() => {
-    if (!arenaState) return;
-    const winner = Math.floor(Math.random() * arenaState.count);
-    const chips = $$('#arenaPlayers .arena-chip');
-    chips.forEach((c, i) => c.classList.toggle('win', i === winner));
-    if (orb) orb.classList.remove('spin');
-    if (msg) {
-      const name = chips[winner] ? chips[winner].textContent : '—';
-      msg.innerHTML = `<b style="color:var(--green)">Победитель: ${name}</b><br>Шанс каждого: ${(100 / arenaState.count).toFixed(1)}%.`;
-    }
-    arenaState.spinning = false;
-    const btn = $('[data-action="arena-spin"]');
-    if (btn) { btn.disabled = false; btn.textContent = 'Ещё раз'; }
-    $$('[data-action="arena-count"]').forEach((b) => { b.disabled = false; });
-    arenaTimer = null;
-  }, 2600);
-}
-
-/* ---------------- topup / withdraw / tasks ---------------- */
-function openTopup() {
-  openModal(`
-    <div class="sheet-head">
-      <div><div class="eyebrow">DEMO WALLET</div><h2>Пополнение</h2></div>
-      <button class="x" data-action="close" aria-label="Закрыть">✕</button>
-    </div>
-    <p class="muted" style="font-size:11px">Это симуляция. Реальные платежи, карты и TON не подключены — баланс существует только в браузере.</p>
-    <div class="topup-balance"><span>Текущий баланс</span><b id="topupBal">${fmt(state.coins)} TON</b></div>
-    <div class="topup-grid">
-      ${[500, 1000, 2500].map((v) => `<button data-action="topup-add" data-amount="${v}">+${fmt(v)}<small>ДЕМО</small></button>`).join('')}
-    </div>
-    <p class="fine">Добавляй сколько нужно для тестов. В продакшене здесь будет платёжный провайдер и серверная проверка.</p>
-  `);
-}
-
-function addTopup(amount) {
-  state.coins += amount;
-  state.topups += 1;
-  save();
-  const bal = $('#topupBal');
-  if (bal) bal.textContent = fmt(state.coins) + ' TON';
-  toast('Демо-баланс +' + fmt(amount) + ' TON');
-}
-
-function claimTask(id) {
-  const task = TASKS.find((t) => t.id === id);
-  if (!task) return;
-  if (state.tasks[id]) { toast('Награда уже получена'); return; }
-  if (task.ready && !task.ready()) { toast('Сначала выполни условие'); return; }
-  state.tasks[id] = true;
-  state.coins += task.amount;
-  save();
-  toast('Награда +' + fmt(task.amount) + ' TON');
-}
-
-function addFriend() {
-  if (state.friends >= 5) { toast('Достигнут лимит тестовых друзей'); return; }
-  state.friends += 1;
-  state.coins += 100;
-  save();
-  toast('Тест-друг добавлен · +100 TON');
-}
-
-function copyRef() {
-  const input = $('#refLink');
-  if (!input) return;
-  const text = input.value;
-  const fallback = () => {
-    input.select();
-    try { document.execCommand('copy'); toast('Ссылка скопирована'); }
-    catch (e) { toast('Скопируй ссылку вручную'); }
-  };
-  if (navigator.clipboard && window.isSecureContext) {
-    navigator.clipboard.writeText(text).then(() => toast('Ссылка скопирована'), fallback);
-  } else {
-    fallback();
-  }
-}
-
-function openWithdraw() {
-  if (state.friends < 5) {
-    toast(`Вывод откроется после 5 друзей (${state.friends}/5)`);
-    return;
-  }
-  openModal(`
-    <div class="sheet-head">
-      <div><div class="eyebrow">DEMO WITHDRAW</div><h2>Вывод</h2></div>
-      <button class="x" data-action="close" aria-label="Закрыть">✕</button>
-    </div>
-    <p class="muted" style="font-size:11.5px;line-height:1.6">Условие по друзьям выполнено, но реальные выплаты в демо-версии не подключены. Здесь появится заявка на вывод, когда будет сервер, база данных и платёжный провайдер.</p>
-    <div class="topup-balance"><span>Доступно к выводу</span><b>${fmt(state.coins)} TON</b></div>
-    <button class="btn wide" data-action="close">Понятно</button>
-    <p class="fine">TON в приложении — виртуальные монеты, не криптовалюта и не деньги.</p>
-  `);
-}
-
-/* ---------------- actions ---------------- */
-function openGame(type) {
-  if (type === 'aviator') openAviator();
-  else if (type === 'ladder') openLadder();
-  else if (type === 'upgrade') openUpgrade();
-  else if (type === 'arena') openArena();
-}
-
-function handleAction(action, el) {
-  switch (action) {
-    case 'topup': openTopup(); break;
-    case 'topup-add': addTopup(Number(el.dataset.amount)); break;
-    case 'game': openGame(el.dataset.game); break;
-    case 'case': openCase(el.dataset.id); break;
-    case 'case-again': openCase(el.dataset.id); break;
-    case 'claim': claimTask(el.dataset.task); break;
-    case 'friend': addFriend(); break;
-    case 'copy': copyRef(); break;
-    case 'withdraw': openWithdraw(); break;
-
-    case 'avi-bet': if (aviator) setAviatorBet(aviator.bet + Number(el.dataset.delta)); break;
-    case 'avi-quick': setAviatorBet(Number(el.dataset.value)); break;
-    case 'avi-start': startAviator(); break;
-    case 'avi-cash': aviatorCash(); break;
-
-    case 'lad-bet':
-      if (ladderState && !ladderState.active && !ladderState.finished) {
-        ladderState.bet = Number(el.dataset.value);
-        renderLadderControls();
-      }
-      break;
-    case 'lad-max':
-      if (ladderState && !ladderState.active && !ladderState.finished) {
-        ladderState.bet = clamp(state.coins, 10, 5000);
-        renderLadderControls();
-      }
-      break;
-    case 'lad-stones':
-      if (ladderState && !ladderState.active && !ladderState.finished) {
-        const betInput = $('#ladBet');
-        if (betInput) ladderState.bet = clamp(Math.floor(Number(betInput.value) || ladderState.bet), 10, 5000);
-        ladderState.stones = Number(el.dataset.stones);
-        ladderState.mults = ladderMults(ladderState.stones);
-        ladderState.maxStep = 10 - ladderState.stones;
-        renderLadderAll();
-      }
-      break;
-    case 'lad-start': ladderStart(); break;
-    case 'lad-up': ladderUp(); break;
-    case 'lad-cash': ladderCash(); break;
-    case 'lad-reset': ladderReset(); break;
-
-    case 'up-select':
-      if (upgradeState) {
-        upgradeState.donor = el.dataset.uid;
-        renderUpgradeDonors();
-        renderUpgradeTargets();
-        renderUpgradePreview();
-      }
-      break;
-    case 'up-mult':
-      if (upgradeState) {
-        upgradeState.mult = Number(el.dataset.mult);
-        renderUpgradeTargets();
-        renderUpgradePreview();
-      }
-      break;
-    case 'up-spin': spinUpgrade(); break;
-    case 'up-again': openUpgrade(); break;
-
-    case 'arena-count':
-      if (arenaState && !arenaState.spinning) {
-        arenaState.count = Number(el.dataset.count);
-        $$('[data-action="arena-count"]').forEach((b) => b.classList.toggle('on', b === el));
-        renderArenaPlayers();
-      }
-      break;
-    case 'arena-spin': spinArena(); break;
-
-    default: break;
-  }
-}
-
-/* ---------------- events ---------------- */
-document.addEventListener('click', (e) => {
-  const pageBtn = e.target.closest('[data-page]');
-  if (pageBtn) { go(pageBtn.dataset.page); return; }
-
-  const goBtn = e.target.closest('[data-go]');
-  if (goBtn) { go(goBtn.dataset.go); return; }
-
-  const actionEl = e.target.closest('[data-action]');
-  if (!actionEl) return;
-  const action = actionEl.dataset.action;
-  if (action === 'close') { closeModal(); return; }
-  handleAction(action, actionEl);
-});
-
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') closeModal();
-});
-
-window.addEventListener('resize', () => {
-  if (aviator && aviator.phase !== 'flying') {
-    const t = aviator.start ? performance.now() - aviator.start : 0;
-    drawAviator(t, aviator.mult || 1, aviator.crash || 4);
-  }
-});
-
-/* ---------------- boot ---------------- */
-function hideBoot() {
-  const boot = $('#boot');
-  if (!boot) return;
-  boot.classList.add('done');
-  setTimeout(() => boot.remove(), 700);
-}
-window.addEventListener('load', () => setTimeout(hideBoot, 850));
-setTimeout(hideBoot, 4000);
-
-/* ---------------- init ---------------- */
-ladderFeed = randomFeed();
-renderAll();
