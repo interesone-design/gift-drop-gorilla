@@ -21,10 +21,9 @@ app.use(express.static(PUBLIC_DIR, {
 }));
 
 app.get('/api/status', (_req, res) => {
-  res.json({ ok: true, app: 'Gift Drop Gorilla', mode: 'demo', version: '3.0.0' });
+  res.json({ ok: true, app: 'Gift Drop Gorilla', mode: 'demo', version: '4.0.0' });
 });
 
-// SPA fallback: любой неизвестный путь отдаёт index.html
 app.get('*', (_req, res) => {
   res.sendFile(path.join(PUBLIC_DIR, 'index.html'));
 });
@@ -38,14 +37,12 @@ const server = app.listen(PORT, () => {
   console.log(`GIFT DROP GORILLA запущен: http://localhost:${PORT}`);
 });
 
-/* ---------------- Telegram bot (необязательный) ----------------
-   Бот не должен ронять сайт: любая ошибка Telegram только логируется.
-   На Render с PUBLIC_URL используется webhook, иначе — polling.       */
-
 let bot = null;
 let botTimer = null;
 let botAttempts = 0;
 let botStarting = false;
+let webhookRegistered = false;
+let botDisabled = false;
 
 function createBot() {
   let grammy;
@@ -78,63 +75,67 @@ function createBot() {
   return instance;
 }
 
-async function startBotViaWebhook(instance) {
-  const { webhookCallback } = require('grammy');
-  const hookUrl = `${PUBLIC_URL}${WEBHOOK_PATH}`;
-  const setOptions = { drop_pending_updates: true };
-  if (BOT_WEBHOOK_SECRET) setOptions.secret_token = BOT_WEBHOOK_SECRET;
-
-  // Сначала проверяем, что Telegram принял webhook, и только потом
-  // регистрируем маршрут: иначе инстанс уже нельзя перевести в polling.
-  await instance.api.setWebhook(hookUrl, setOptions);
-
-  const options = BOT_WEBHOOK_SECRET ? { secretToken: BOT_WEBHOOK_SECRET } : undefined;
-  app.post(WEBHOOK_PATH, webhookCallback(instance, 'express', options));
-  console.log(`Telegram bot работает через webhook: ${hookUrl}`);
-}
-
 function startBotViaPolling(instance) {
-  try {
-    instance.start({
-      drop_pending_updates: true,
-      onStart: (info) => {
-        botAttempts = 0;
-        console.log(`Telegram bot @${info.username} запущен (polling)`);
-      }
-    }).catch((err) => {
-      const description = (err && (err.description || err.message)) || String(err);
-      console.error('Telegram polling остановлен:', description);
-      bot = null;
-      botAttempts += 1;
-      if (botAttempts > 10) {
-        console.error('Слишком много попыток подключения к Telegram — бот выключен до рестарта.');
-        return;
-      }
-      const delay = Math.min(60000, 5000 * botAttempts);
-      console.log(`Повторная попытка через ${Math.round(delay / 1000)} с...`);
-      botTimer = setTimeout(startBot, delay);
-      if (botTimer.unref) botTimer.unref();
-    });
-  } catch (err) {
-    console.error('Telegram polling не запустился:', (err && err.message) || err);
+  instance.start({
+    drop_pending_updates: true,
+    onStart: (info) => {
+      botAttempts = 0;
+      console.log(`Telegram bot @${info.username} запущен (polling)`);
+    }
+  }).catch((err) => {
+    const description = (err && (err.description || err.message)) || String(err);
+    console.error('Telegram polling остановлен:', description);
     bot = null;
-  }
+
+    if (/unauthorized/i.test(description)) {
+      console.error('Неверный BOT_TOKEN — бот отключён. Сайт продолжает работать.');
+      botDisabled = true;
+      return;
+    }
+    if (/conflict/i.test(description) || /terminated by other/i.test(description) || /409/.test(description)) {
+      console.error('Обнаружен другой экземпляр, опрашивающий этот токен (409 Conflict). Бот отключён. Остановите дубликаты и перезапустите.');
+      botDisabled = true;
+      return;
+    }
+
+    botAttempts += 1;
+    if (botAttempts > 5) {
+      console.error('Слишком много попыток подключения к Telegram — бот выключен до рестарта.');
+      botDisabled = true;
+      return;
+    }
+    const delay = Math.min(60000, 5000 * botAttempts);
+    console.log(`Повторная попытка через ${Math.round(delay / 1000)} с...`);
+    botTimer = setTimeout(startBot, delay);
+    if (botTimer.unref) botTimer.unref();
+  });
 }
 
 async function startBot() {
-  if (!BOT_TOKEN || botStarting) return;
+  if (!BOT_TOKEN || botStarting || botDisabled) return;
   botStarting = true;
   try {
     bot = createBot();
     if (!bot) return;
 
-    if (PUBLIC_URL.startsWith('https://')) {
+    if (PUBLIC_URL.startsWith('https://') && !webhookRegistered) {
       try {
-        await startBotViaWebhook(bot);
+        const { webhookCallback } = require('grammy');
+        await bot.api.setWebhook(`${PUBLIC_URL}${WEBHOOK_PATH}`, {
+          drop_pending_updates: true,
+          ...(BOT_WEBHOOK_SECRET ? { secret_token: BOT_WEBHOOK_SECRET } : {})
+        });
+        const options = BOT_WEBHOOK_SECRET ? { secretToken: BOT_WEBHOOK_SECRET } : undefined;
+        app.post(WEBHOOK_PATH, webhookCallback(bot, 'express', options));
+        webhookRegistered = true;
+        console.log(`Telegram bot работает через webhook: ${PUBLIC_URL}${WEBHOOK_PATH}`);
         return;
       } catch (err) {
-        console.error('Webhook не настроен, переключаюсь на polling:', (err && (err.description || err.message)) || err);
+        const description = (err && (err.description || err.message)) || String(err);
+        console.error('Webhook не настроен, переключаюсь на polling:', description);
         try { await bot.api.deleteWebhook({ drop_pending_updates: true }); } catch (e) { /* ignore */ }
+        bot = createBot();
+        if (!bot) return;
       }
     }
 
@@ -156,7 +157,10 @@ async function shutdown() {
 process.on('SIGINT', shutdown);
 process.on('SIGTERM', shutdown);
 
-// Страховка: фоновая ошибка бота не должна убивать веб-сервер
 process.on('unhandledRejection', (err) => {
   console.error('Unhandled rejection:', (err && (err.stack || err.message)) || err);
+});
+
+process.on('uncaughtException', (err) => {
+  console.error('Uncaught exception:', (err && (err.stack || err.message)) || err);
 });
