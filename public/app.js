@@ -154,6 +154,18 @@ function startAviator() {
   $('[data-action="avi-start"]')?.setAttribute('disabled', '');
   function frame(now) {
     if (!aviatorRound || aviatorRound.ended || !$('#aviCanvas')) return;
+    function startAviator() {
+  const input = $('#aviBet'); const bet = Math.max(1, Number(input?.value) || 1);
+  if (state.coins < bet) return toast('Недостаточно демо-TON');
+  state.coins -= bet; save();
+  const crash = 1.1 + Math.random() * 5;
+  aviatorRound = { bet, crash, mult: 1, start: performance.now(), ended: false };
+  const overlay = $('#aviOverlay'); if (overlay) { overlay.classList.remove('show'); overlay.innerHTML = ''; }
+  const payout = $('#aviPayout'); if (payout) payout.textContent = 'В полёте…';
+  const cash = $('[data-action="avi-cash"]'); if (cash) cash.disabled = false;
+  $('[data-action="avi-start"]')?.setAttribute('disabled', '');
+  function frame(now) {
+    if (!aviatorRound || aviatorRound.ended || !$('#aviCanvas')) return;
     const r = aviatorRound; r.mult = Math.exp((now - r.start) * 0.00013);
     if ($('#aviMult')) $('#aviMult').textContent = `${r.mult.toFixed(2)}×`;
     const canvas = $('#aviCanvas'); const ctx = canvas.getContext('2d');
@@ -172,15 +184,8 @@ function cashAviator() {
   $('#aviOverlay').classList.add('show'); $('#aviOverlay').innerHTML = `<div class="avi-result green"><b>ЗАБРАНО</b><span>+${fmt(win)} TON</span></div>`;
   if ($('#aviPayout')) $('#aviPayout').textContent = `Выигрыш: ${fmt(win)} TON`;
   $('[data-action="avi-cash"]').disabled = true; $('[data-action="avi-start"]').disabled = false;
-  const input = $('#aviBet'); if (input) input.disabled = false;
-  $('[data-action="avi-bet-place"]')?.removeAttribute('disabled');
   finishGame(`+${fmt(win)} демо-TON`);
 }
-  const crash = 1.1 + Math.random() * 5;
-  aviatorRound = { bet, crash, mult:1, start:performance.now(), ended:false };
-    const overlay = $('#aviOverlay'); if (overlay) { overlay.classList.remove('show'); overlay.innerHTML = ''; }
-  const payout = $('#aviPayout'); if (payout) payout.textContent = 'В полёте…';
-  function frame(now) {
     if (!aviatorRound || aviatorRound.ended || !$('#aviCanvas')) return;
     const r = aviatorRound; r.mult = Math.exp((now-r.start)*0.00013);
     if ($('#aviMult')) $('#aviMult').textContent = `${r.mult.toFixed(2)}×`;
