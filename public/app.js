@@ -178,8 +178,8 @@ function cashAviator() {
 }
   const crash = 1.1 + Math.random() * 5;
   aviatorRound = { bet, crash, mult:1, start:performance.now(), ended:false };
-  const cash = $('[data-action="avi-cash"]'); if (cash) cash.disabled = false;
-  $('[data-action="avi-start"]')?.setAttribute('disabled','');
+    const overlay = $('#aviOverlay'); if (overlay) { overlay.classList.remove('show'); overlay.innerHTML = ''; }
+  const payout = $('#aviPayout'); if (payout) payout.textContent = 'В полёте…';
   function frame(now) {
     if (!aviatorRound || aviatorRound.ended || !$('#aviCanvas')) return;
     const r = aviatorRound; r.mult = Math.exp((now-r.start)*0.00013);
