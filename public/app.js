@@ -110,10 +110,10 @@ function openCase(id) {
   for (let i = 0; i < 44; i++) {
     const gid = i === 40 ? prize.id : weightedPick(c.pool).id;
     cells.push(giftById[gid]);
-  if (type === 'aviator') {
-  openModal(`<div class="sheet-head"><div><div class="eyebrow">DEMO GAME</div><h2>Aviator</h2></div><button class="x" data-action="close">✕</button></div><div class="avi-stage"><div class="avi-top"><div><div class="avi-mult" id="aviMult">1.00×</div><div class="avi-payout" id="aviPayout">Выбери ставку</div></div></div><canvas id="aviCanvas"></canvas><div class="avi-overlay" id="aviOverlay"></div></div><label class="label">Ставка (демо-TON)</label><div class="avi-betrow"><button class="stepbtn" data-action="bet-change" data-delta="-1">−</button><input class="input" id="aviBet" type="number" min="1" value="1"><button class="stepbtn" data-action="bet-change" data-delta="1">+</button></div><div class="avi-actions"><button class="btn" data-action="avi-bet-place">Поставить</button><button class="btn soft" data-action="avi-start" disabled>Старт</button><button class="btn soft" data-action="avi-cash" disabled>Забрать</button></div><p class="fine">Демо-режим. Ставки и выигрыши виртуальные.</p>`);
-  return;
-}
+  }
+
+  openModal(`<div class="sheet-head"><div><div class="eyebrow">DEMO DROP</div><h2>${c.name}</h2></div><button class="x" data-action="close">✕</button></div><p class="muted" style="font-size:11px">Лента крутится — предмет выбирается случайно.</p><div class="reel-wrap"><div class="reel-line"></div><div class="reel" id="caseReel">${cells.map(g => `<div class="reel-item"><img src="${g.img}" alt=""><small>${fmt(g.value)}</small></div>`).join('')}</div></div><p class="fine" id="caseStatus">Открываем кейс…</p>`);
+
   requestAnimationFrame(() => requestAnimationFrame(() => {
     const reel = $('#caseReel');
     if (!reel) return;
@@ -129,7 +129,30 @@ function openCase(id) {
     const sheet = $('#sheet');
     if (!sheet) return;
     sheet.innerHTML = `<div class="sheet-head"><div><div class="eyebrow">DEMO DROP</div><h2>${c.name}</h2></div><button class="x" data-action="close">✕</button></div><div class="result-card"><img class="result-img" src="${prize.img}" alt=""><h2>${prize.name}</h2><span>${fmt(prize.value)} TON</span><p class="muted">Демонстрационный дроп</p><div class="result-actions"><button class="btn soft" data-action="case-again" data-id="${c.id}">Ещё раз</button><button class="btn" data-go="inventory">В инвентарь</button></div></div>`;
-  let aviatorRound = null;
+  }, 4300));
+}
+function finishGame(message) { state.gamesPlayed++; save(); toast(message); }
+function openGame(type) {
+  if (type === 'aviator') {
+    openModal(`<div class="sheet-head"><div><div class="eyebrow">DEMO GAME</div><h2>Aviator</h2></div><button class="x" data-action="close">✕</button></div><div class="avi-stage"><div class="avi-top"><div><div class="avi-mult" id="aviMult">1.00×</div><div class="avi-payout" id="aviPayout">Выбери ставку</div></div></div><canvas id="aviCanvas"></canvas><div class="avi-overlay" id="aviOverlay"></div></div><label class="label">Ставка (демо-TON)</label><div class="avi-betrow"><button class="stepbtn" data-action="bet-change" data-delta="-1">−</button><input class="input" id="aviBet" type="number" min="1" value="1"><button class="stepbtn" data-action="bet-change" data-delta="1">+</button></div><div class="avi-actions"><button class="btn" data-action="avi-bet-place">Поставить</button><button class="btn soft" data-action="avi-start" disabled>Старт</button><button class="btn soft" data-action="avi-cash" disabled>Забрать</button></div><p class="fine">Демо-режим. Ставки и выигрыши виртуальные.</p>`);
+    return;
+  }
+  if (type === 'ladder') {
+    openModal(`<div class="sheet-head"><div><div class="eyebrow">DEMO GAME</div><h2>Лесенка</h2></div><button class="x" data-action="close">✕</button></div><div class="lad-top"><div class="lad-metric"><small>Шаг</small><b id="ladStep">0</b></div><div class="lad-metric"><small>Множитель</small><b id="ladMult">1.00×</b></div><div class="lad-metric"><small>Риск</small><b>Демо</b></div></div><label class="label">Ставка (демо-TON)</label><input class="input" id="ladBet" type="number" min="1" value="1"><div class="lad-controls" id="ladControls"><button class="btn wide" data-action="lad-start">Начать раунд</button></div><p class="fine">Выбирай безопасные ступени. Раунд демонстрационный.</p>`);
+    return;
+  }
+  if (type === 'upgrade') {
+    openModal(`<div class="sheet-head"><div><div class="eyebrow">DEMO GAME</div><h2>Upgrade</h2></div><button class="x" data-action="close">✕</button></div><p class="muted">Выбери предмет из инвентаря для апгрейда.</p><div class="up-donors" id="upDonors"></div><div id="upResult"></div><button class="btn wide" data-action="up-spin">Апгрейд</button><p class="fine">При неудаче предмет теряется. Демо-режим.</p>`);
+    const el = $('#upDonors');
+    if (!state.inventory.length) { el.innerHTML = '<div class="empty">Сначала открой кейс и получи предмет.</div>'; return; }
+    el.innerHTML = state.inventory.map((it,i) => `<button class="up-donor ${i===0?'on':''}" data-action="up-select" data-index="${i}"><img src="${it.img}" alt=""><b>${it.name}</b><small>${fmt(it.value)} TON</small></button>`).join('');
+    return;
+  }
+  if (type === 'arena') {
+    openModal(`<div class="sheet-head"><div><div class="eyebrow">DEMO GAME</div><h2>Gift Arena</h2></div><button class="x" data-action="close">✕</button></div><div class="arena-stage"><div class="arena-orb" id="arenaOrb"><img src="gifts/arena.svg" alt=""></div></div><p class="arena-msg" id="arenaMsg">Запусти демонстрационный розыгрыш</p><button class="btn wide" data-action="arena-spin">Запустить розыгрыш</button><p class="fine">Виртуальный розыгрыш без ставок и выплат.</p>`);
+  }
+}
+let aviatorRound = null;
 let aviatorBetPlaced = false;
 
 function placeAviatorBet() {
@@ -148,16 +171,6 @@ function startAviator() {
   if (!aviatorBetPlaced) return toast('Сначала поставь ставку');
   const bet = Math.max(1, Number($('#aviBet')?.value) || 1);
   aviatorBetPlaced = false;
-  const crash = 1.1 + Math.random() * 5;
-  aviatorRound = { bet, crash, mult: 1, start: performance.now(), ended: false };
-  const cash = $('[data-action="avi-cash"]'); if (cash) cash.disabled = false;
-  $('[data-action="avi-start"]')?.setAttribute('disabled', '');
-  function frame(now) {
-    if (!aviatorRound || aviatorRound.ended || !$('#aviCanvas')) return;
-    function startAviator() {
-  const input = $('#aviBet'); const bet = Math.max(1, Number(input?.value) || 1);
-  if (state.coins < bet) return toast('Недостаточно демо-TON');
-  state.coins -= bet; save();
   const crash = 1.1 + Math.random() * 5;
   aviatorRound = { bet, crash, mult: 1, start: performance.now(), ended: false };
   const overlay = $('#aviOverlay'); if (overlay) { overlay.classList.remove('show'); overlay.innerHTML = ''; }
@@ -184,73 +197,59 @@ function cashAviator() {
   $('#aviOverlay').classList.add('show'); $('#aviOverlay').innerHTML = `<div class="avi-result green"><b>ЗАБРАНО</b><span>+${fmt(win)} TON</span></div>`;
   if ($('#aviPayout')) $('#aviPayout').textContent = `Выигрыш: ${fmt(win)} TON`;
   $('[data-action="avi-cash"]').disabled = true; $('[data-action="avi-start"]').disabled = false;
+  const input = $('#aviBet'); if (input) input.disabled = false;
+  $('[data-action="avi-bet-place"]')?.removeAttribute('disabled');
   finishGame(`+${fmt(win)} демо-TON`);
 }
-    if (!aviatorRound || aviatorRound.ended || !$('#aviCanvas')) return;
-    const r = aviatorRound; r.mult = Math.exp((now-r.start)*0.00013);
-    if ($('#aviMult')) $('#aviMult').textContent = `${r.mult.toFixed(2)}×`;
-    const canvas = $('#aviCanvas'); const ctx = canvas.getContext('2d');
-    canvas.width = canvas.clientWidth * (devicePixelRatio || 1); canvas.height = canvas.clientHeight * (devicePixelRatio || 1);
-    ctx.clearRect(0,0,canvas.width,canvas.height); ctx.strokeStyle='#ff6b5c';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(20,canvas.height-20);ctx.lineTo(canvas.width*Math.min(.9,.15+(r.mult-1)*.12),canvas.height*Math.max(.15,.85-(r.mult-1)*.12));ctx.stroke();
-    if (r.mult >= r.crash) { r.ended=true; $('#aviOverlay').classList.add('show'); $('#aviOverlay').innerHTML=`<div class="avi-result red"><b>CRASH</b><span>${r.crash.toFixed(2)}×</span></div>`; if ($('#aviPayout')) $('#aviPayout').textContent=`−${fmt(bet)} TON`; $('[data-action="avi-cash"]').disabled=true; $('[data-action="avi-start"]').disabled=false; finishGame('Раунд завершён'); return; }
-    r.raf=requestAnimationFrame(frame);
-  }
-  aviatorRound.raf=requestAnimationFrame(frame);
-}
-function cashAviator() {
-  const r=aviatorRound;if(!r||r.ended)return;
-  r.ended=true;cancelAnimationFrame(r.raf); const win=Math.round(r.bet*r.mult*100)/100;state.coins+=win;
-  $('#aviOverlay').classList.add('show');$('#aviOverlay').innerHTML=`<div class="avi-result green"><b>ЗАБРАНО</b><span>+${fmt(win)} TON</span></div>`;
-  if ($('#aviPayout')) $('#aviPayout').textContent=`Выигрыш: ${fmt(win)} TON`;
-  $('[data-action="avi-cash"]').disabled=true;$('[data-action="avi-start"]').disabled=false;finishGame(`+${fmt(win)} демо-TON`);
-}
-let ladderRound=null;
+let ladderRound = null;
 function startLadder() {
-  const bet=Math.max(1,Number($('#ladBet')?.value)||1);if(state.coins<bet)return toast('Недостаточно демо-TON');
-  state.coins-=bet;save();ladderRound={bet,step:0};renderLadder();
+  const bet = Math.max(1, Number($('#ladBet')?.value) || 1); if (state.coins < bet) return toast('Недостаточно демо-TON');
+  state.coins -= bet; save(); ladderRound = { bet, step: 0 }; renderLadder();
 }
 function renderLadder() {
-  if ($('#ladStep')) $('#ladStep').textContent=ladderRound?.step||0;
-  if ($('#ladMult')) $('#ladMult').textContent=`${(1+(ladderRound?.step||0)*0.35).toFixed(2)}×`;
-  const el=$('#ladControls');if(!el)return;
-  if(!ladderRound){el.innerHTML='<button class="btn wide" data-action="lad-start">Начать раунд</button>';return;}
-  el.innerHTML=`<div class="lad-actions"><button class="btn" data-action="lad-up">Подняться</button><button class="btn soft" data-action="lad-cash" ${ladderRound.step===0?'disabled':''}>Забрать</button></div>`;
+  if ($('#ladStep')) $('#ladStep').textContent = ladderRound?.step || 0;
+  if ($('#ladMult')) $('#ladMult').textContent = `${(1 + (ladderRound?.step || 0) * 0.35).toFixed(2)}×`;
+  const el = $('#ladControls'); if (!el) return;
+  if (!ladderRound) { el.innerHTML = '<button class="btn wide" data-action="lad-start">Начать раунд</button>'; return; }
+  el.innerHTML = `<div class="lad-actions"><button class="btn" data-action="lad-up">Подняться</button><button class="btn soft" data-action="lad-cash" ${ladderRound.step === 0 ? 'disabled' : ''}>Забрать</button></div>`;
 }
-function ladderUp(){if(!ladderRound)return;if(Math.random()<0.22){ladderRound=null;finishGame('Камень! Раунд проигран');renderLadder();return;}ladderRound.step++;if(ladderRound.step>=5){ladderCash();return;}renderLadder();}
-function ladderCash(){if(!ladderRound||!ladderRound.step)return;const win=Math.round(ladderRound.bet*(1+ladderRound.step*.35)*100)/100;state.coins+=win;ladderRound=null;save();finishGame(`Забрано +${fmt(win)} демо-TON`);renderLadder();}
-let upgradeIndex=0;
-function spinUpgrade(){if(!state.inventory.length)return toast('Сначала открой кейс');const item=state.inventory[upgradeIndex]||state.inventory[0];const win=Math.random()<.4;if(win){const target=gifts.find(g=>g.value>=item.value*2)||gifts[gifts.length-1];state.inventory.splice(upgradeIndex,1,{...target,uid:`${Date.now()}`,from:'Upgrade'});$('#upResult').textContent=`Успех: ${target.name}`;}else{state.inventory.splice(upgradeIndex,1);$('#upResult').textContent='Неудача: предмет потерян в демо-режиме';}state.gamesPlayed++;save();renderUpgradeDonorsAfterSpin();}
-function renderUpgradeDonorsAfterSpin(){const el=$('#upDonors');if(el)el.innerHTML=state.inventory.length?state.inventory.map((it,i)=>`<button class="up-donor ${i===upgradeIndex?'on':''}" data-action="up-select" data-index="${i}"><img src="${it.img}" alt=""><b>${it.name}</b><small>${fmt(it.value)} TON</small></button>`).join(''):'<div class="empty">Инвентарь пуст</div>';}
-function spinArena(){const msg=$('#arenaMsg');if(msg)msg.textContent='Розыгрыш идёт…';const orb=$('#arenaOrb');orb?.classList.add('spin');timers.push(setTimeout(()=>{if(msg)msg.textContent=Math.random()<.25?'Ты выиграл демо-розыгрыш!':'Победил демо-игрок';orb?.classList.remove('spin');finishGame('Розыгрыш завершён');},1200));}
+function ladderUp() { if (!ladderRound) return; if (Math.random() < 0.22) { ladderRound = null; finishGame('Камень! Раунд проигран'); renderLadder(); return; } ladderRound.step++; if (ladderRound.step >= 5) { ladderCash(); return; } renderLadder(); }
+function ladderCash() { if (!ladderRound || !ladderRound.step) return; const win = Math.round(ladderRound.bet * (1 + ladderRound.step * .35) * 100) / 100; state.coins += win; ladderRound = null; save(); finishGame(`Забрано +${fmt(win)} демо-TON`); renderLadder(); }
+let upgradeIndex = 0;
+function spinUpgrade() { if (!state.inventory.length) return toast('Сначала открой кейс'); const item = state.inventory[upgradeIndex] || state.inventory[0]; const win = Math.random() < .4; if (win) { const target = gifts.find(g => g.value >= item.value * 2) || gifts[gifts.length - 1]; state.inventory.splice(upgradeIndex, 1, { ...target, uid: `${Date.now()}`, from: 'Upgrade' }); $('#upResult').textContent = `Успех: ${target.name}`; } else { state.inventory.splice(upgradeIndex, 1); $('#upResult').textContent = 'Неудача: предмет потерян в демо-режиме'; } state.gamesPlayed++; save(); renderUpgradeDonorsAfterSpin(); }
+function renderUpgradeDonorsAfterSpin() { const el = $('#upDonors'); if (el) el.innerHTML = state.inventory.length ? state.inventory.map((it, i) => `<button class="up-donor ${i === upgradeIndex ? 'on' : ''}" data-action="up-select" data-index="${i}"><img src="${it.img}" alt=""><b>${it.name}</b><small>${fmt(it.value)} TON</small></button>`).join('') : '<div class="empty">Инвентарь пуст</div>'; }
+function spinArena() { const msg = $('#arenaMsg'); if (msg) msg.textContent = 'Розыгрыш идёт…'; const orb = $('#arenaOrb'); orb?.classList.add('spin'); timers.push(setTimeout(() => { if (msg) msg.textContent = Math.random() < .25 ? 'Ты выиграл демо-розыгрыш!' : 'Победил демо-игрок'; orb?.classList.remove('spin'); finishGame('Розыгрыш завершён'); }, 1200)); }
 
 document.addEventListener('click', event => {
-  const target=event.target.closest('button');if(!target)return;
-  if(target.dataset.page){navigate(target.dataset.page);return;}
-  if(target.dataset.go){navigate(target.dataset.go);return;}
-  const action=target.dataset.action;
-  switch(action){
-    case 'open-aviator':openGame('aviator');break;
-    case 'open-ladder':openGame('ladder');break;
-    case 'open-upgrade':openGame('upgrade');break;
-    case 'open-arena':openGame('arena');break;
-    case 'close':closeModal();break;
-    case 'case':openCase(target.dataset.id);break;
-    case 'topup-add':state.coins+=Number(target.dataset.amount)||0;save();toast('Демо-баланс пополнен');break;
-    case 'add-friend':state.friends=Math.min(5,state.friends+1);state.coins++;save();toast('Добавлен тест-друг · +1 TON');break;
-    case 'copy-ref':{const input=$('#refLink');if(input&&navigator.clipboard)navigator.clipboard.writeText(input.value).then(()=>toast('Ссылка скопирована')).catch(()=>toast('Скопируй ссылку вручную'));else toast('Скопируй ссылку вручную');break;}
-    case 'withdraw':toast(state.friends>=5?'Демо-вывод: реальные выплаты не подключены':`Нужно ещё ${5-state.friends} друзей`);break;
-    case 'claim':{const id=target.dataset.task;if(state.tasks[id])return toast('Награда уже получена');if(id==='case'&&!state.casesOpened||id==='game'&&!state.gamesPlayed)return toast('Сначала выполни задание');state.tasks[id]=true;state.coins+=Number(target.dataset.reward)||0;save();toast('Награда получена');break;}
-    case 'bet-change':{const input=$('#aviBet');if(input)input.value=Math.max(1,(Number(input.value)||1)+(Number(target.dataset.delta)||0));break;}
-    case 'avi-start':startAviator();break;
-    case 'avi-cash':cashAviator();break;
-    case 'lad-start':startLadder();break;
-    case 'lad-up':ladderUp();break;
-    case 'lad-cash':ladderCash();break;
-    case 'up-select':upgradeIndex=Number(target.dataset.index)||0;$$('.up-donor').forEach((el,i)=>el.classList.toggle('on',i===upgradeIndex));break;
-    case 'up-spin':spinUpgrade();break;
-    case 'arena-spin':spinArena();break;
+  const target = event.target.closest('button'); if (!target) return;
+  if (target.dataset.page) { navigate(target.dataset.page); return; }
+  if (target.dataset.go) { navigate(target.dataset.go); return; }
+  const action = target.dataset.action;
+  switch (action) {
+    case 'open-aviator': openGame('aviator'); break;
+    case 'open-ladder': openGame('ladder'); break;
+    case 'open-upgrade': openGame('upgrade'); break;
+    case 'open-arena': openGame('arena'); break;
+    case 'close': closeModal(); break;
+    case 'case': openCase(target.dataset.id); break;
+    case 'case-again': openCase(target.dataset.id); break;
+    case 'topup-add': state.coins += Number(target.dataset.amount) || 0; save(); toast('Демо-баланс пополнен'); break;
+    case 'add-friend': state.friends = Math.min(5, state.friends + 1); state.coins++; save(); toast('Добавлен тест-друг · +1 TON'); break;
+    case 'copy-ref': { const input = $('#refLink'); if (input && navigator.clipboard) navigator.clipboard.writeText(input.value).then(() => toast('Ссылка скопирована')).catch(() => toast('Скопируй ссылку вручную')); else toast('Скопируй ссылку вручную'); break; }
+    case 'withdraw': toast(state.friends >= 5 ? 'Демо-вывод: реальные выплаты не подключены' : `Нужно ещё ${5 - state.friends} друзей`); break;
+    case 'claim': { const id = target.dataset.task; if (state.tasks[id]) return toast('Награда уже получена'); if (id === 'case' && !state.casesOpened || id === 'game' && !state.gamesPlayed) return toast('Сначала выполни задание'); state.tasks[id] = true; state.coins += Number(target.dataset.reward) || 0; save(); toast('Награда получена'); break; }
+    case 'bet-change': { const input = $('#aviBet'); if (input) input.value = Math.max(1, (Number(input.value) || 1) + (Number(target.dataset.delta) || 0)); break; }
+    case 'avi-bet-place': placeAviatorBet(); break;
+    case 'avi-start': startAviator(); break;
+    case 'avi-cash': cashAviator(); break;
+    case 'lad-start': startLadder(); break;
+    case 'lad-up': ladderUp(); break;
+    case 'lad-cash': ladderCash(); break;
+    case 'up-select': upgradeIndex = Number(target.dataset.index) || 0; $$('.up-donor').forEach((el, i) => el.classList.toggle('on', i === upgradeIndex)); break;
+    case 'up-spin': spinUpgrade(); break;
+    case 'arena-spin': spinArena(); break;
   }
 });
-document.addEventListener('keydown',event=>{if(event.key==='Escape')closeModal();});
-window.addEventListener('load',()=>setTimeout(()=>$('#boot')?.classList.add('done'),500));
+document.addEventListener('keydown', event => { if (event.key === 'Escape') closeModal(); });
+window.addEventListener('load', () => setTimeout(() => $('#boot')?.classList.add('done'), 500));
 renderAll();
