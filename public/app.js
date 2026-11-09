@@ -105,8 +105,31 @@ function openCase(id) {
   if (state.coins < c.price) return toast('Недостаточно демо-TON');
   state.coins = Math.round((state.coins - c.price) * 100) / 100;
   const prize = weightedPick(c.pool); save();
-  openModal(`<div class="sheet-head"><div><div class="eyebrow">DEMO DROP</div><h2>${c.name}</h2></div><button class="x" data-action="close">✕</button></div><div class="result-card"><img class="result-img" src="${prize.img}" alt=""><h2>${prize.name}</h2><span>${fmt(prize.value)} TON</span><p class="muted">Демонстрационный дроп</p><button class="btn wide" data-action="close">Продолжить</button></div>`);
-  state.inventory.unshift({ ...prize, uid: `${Date.now()}-${Math.random()}`, from:c.name }); state.casesOpened++; save();
+
+  const cells = [];
+  for (let i = 0; i < 44; i++) {
+    const gid = i === 40 ? prize.id : weightedPick(c.pool).id;
+    cells.push(giftById[gid]);
+  }
+
+  openModal(`<div class="sheet-head"><div><div class="eyebrow">DEMO DROP</div><h2>${c.name}</h2></div><button class="x" data-action="close">✕</button></div><p class="muted" style="font-size:11px">Лента крутится — предмет выбирается случайно.</p><div class="reel-wrap"><div class="reel-line"></div><div class="reel" id="caseReel">${cells.map(g => `<div class="reel-item"><img src="${g.img}" alt=""><small>${fmt(g.value)}</small></div>`).join('')}</div></div><p class="fine" id="caseStatus">Открываем кейс…</p>`);
+
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    const reel = $('#caseReel');
+    if (!reel) return;
+    const wrapWidth = reel.parentElement.clientWidth;
+    const offset = 40 * 96 + 44 - wrapWidth / 2;
+    reel.style.transform = `translate3d(${-offset}px,0,0)`;
+  }));
+
+  timers.push(setTimeout(() => {
+    state.inventory.unshift({ ...prize, uid: `${Date.now()}-${Math.random()}`, from: c.name });
+    state.casesOpened++;
+    save();
+    const sheet = $('#sheet');
+    if (!sheet) return;
+    sheet.innerHTML = `<div class="sheet-head"><div><div class="eyebrow">DEMO DROP</div><h2>${c.name}</h2></div><button class="x" data-action="close">✕</button></div><div class="result-card"><img class="result-img" src="${prize.img}" alt=""><h2>${prize.name}</h2><span>${fmt(prize.value)} TON</span><p class="muted">Демонстрационный дроп</p><div class="result-actions"><button class="btn soft" data-action="case-again" data-id="${c.id}">Ещё раз</button><button class="btn" data-go="inventory">В инвентарь</button></div></div>`;
+  }, 4300));
 }
 function finishGame(message) { state.gamesPlayed++; save(); toast(message); }
 function openGame(type) {
