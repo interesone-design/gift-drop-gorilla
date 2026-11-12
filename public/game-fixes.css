@@ -1,0 +1,16 @@
+.label{display:block;margin:10px 0 6px;font-size:10px;font-weight:800;color:#b9a5d5}
+.lad-status{margin:8px 0;text-align:center;font-size:11px;color:#d9c7ef;min-height:18px}
+.lad-prompt{text-align:center;color:#b9a5d5;font-size:11px;padding:8px}
+.ladder-board{display:flex;flex-direction:column;gap:5px;margin-top:8px}
+.ladder-floor{display:grid;grid-template-columns:24px minmax(0,1fr);align-items:center;gap:5px;padding:4px 5px;border:1px solid #2d1e42;border-radius:10px;background:#110c19}
+.ladder-floor.current{border-color:#b68cff;background:#211532;box-shadow:0 0 14px #b68cff22}
+.ladder-floor.passed{border-color:#2e7a55}
+.ladder-floor-label{text-align:center;font-size:9px;font-weight:900;color:#9c91b5}
+.ladder-spots{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px}
+.ladder-spot{aspect-ratio:1;min-width:0;border-radius:5px;background:#21182d;border:1px solid #423052;color:#d9c7ef;font-size:9px;font-weight:800;line-height:1;padding:0}
+.ladder-floor.current .ladder-spot:not(:disabled):active{transform:scale(.9);background:#8b5cf6}
+.ladder-spot:disabled{opacity:.55;cursor:default}
+.ladder-spot.safe{background:#163326;border-color:#2e7a55;color:#6ef0a5}
+.ladder-spot.bomb,.ladder-spot.hit{background:#451923;border-color:#ff6b7a;color:#fff}
+.ladder-spot.hit{box-shadow:0 0 10px #ff6b7a88}
+@media (max-width:370px){.ladder-spots{gap:2px}.ladder-spot{font-size:8px}.ladder-floor{grid-template-columns:20px minmax(0,1fr);gap:3px}}
