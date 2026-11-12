@@ -110,10 +110,10 @@ function openCase(id) {
   for (let i = 0; i < 44; i++) {
     const gid = i === 40 ? prize.id : weightedPick(c.pool).id;
     cells.push(giftById[gid]);
+    if (type === 'aviator') {
+    openModal(`<div class="sheet-head"><div><div class="eyebrow">DEMO GAME</div><h2>Aviator</h2></div><button class="x" data-action="close">✕</button></div><div class="avi-stage"><div class="avi-top"><div><div class="avi-mult" id="aviMult">1.00×</div><div class="avi-payout" id="aviPayout">Выбери ставку и цель</div></div></div><canvas id="aviCanvas"></canvas><div class="avi-overlay" id="aviOverlay"></div></div><label class="label">Ставка (демо-TON)</label><div class="avi-betrow"><button class="stepbtn" data-action="bet-change" data-delta="-1">−</button><input class="input" id="aviBet" type="number" min="1" value="1"><button class="stepbtn" data-action="bet-change" data-delta="1">+</button></div><label class="label">Цель (множитель)</label><div class="avi-betrow"><button class="stepbtn" data-action="target-change" data-delta="-0.5">−</button><input class="input" id="aviTarget" type="number" min="1.1" max="80" step="0.5" value="2"><button class="stepbtn" data-action="target-change" data-delta="0.5">+</button></div><div class="avi-actions"><button class="btn" data-action="avi-start">Старт</button></div><p class="fine">Демо-режим. Выбери цель — если самолёт долетит до неё, выиграешь; если краш раньше — проиграешь.</p>`);
+    return;
   }
-
-  openModal(`<div class="sheet-head"><div><div class="eyebrow">DEMO DROP</div><h2>${c.name}</h2></div><button class="x" data-action="close">✕</button></div><p class="muted" style="font-size:11px">Лента крутится — предмет выбирается случайно.</p><div class="reel-wrap"><div class="reel-line"></div><div class="reel" id="caseReel">${cells.map(g => `<div class="reel-item"><img src="${g.img}" alt=""><small>${fmt(g.value)}</small></div>`).join('')}</div></div><p class="fine" id="caseStatus">Открываем кейс…</p>`);
-
   requestAnimationFrame(() => requestAnimationFrame(() => {
     const reel = $('#caseReel');
     if (!reel) return;
