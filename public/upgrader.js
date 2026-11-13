@@ -6,7 +6,15 @@
   const betterThan = item => gifts.filter(gift => gift.value > Number(item.value || 0));
   const successChance = (item, target) => Math.max(1, Math.min(95, Math.floor(Number(item.value) / Number(target.value) * 90)));
 
-  // Give older locally-saved inventory items stable IDs for upgrade/sell controls.
+  // Add small visual fixes without replacing the application's existing styles.
+  const visualFix = document.createElement('style');
+  visualFix.textContent = `
+    .reel-wrap{position:relative}
+    .reel-line{position:absolute;z-index:5;left:50%;top:0;bottom:0;width:2px;transform:translateX(-50%);background:linear-gradient(180deg,#fff3a6,#ffd83d 50%,#ffb52e);box-shadow:0 0 9px #ffd83d;pointer-events:none}
+    .upgrade-pointer::after{display:none!important}
+  `;
+  document.head.append(visualFix);
+
   state.inventory.forEach(item => {
     if (!item.uid) item.uid = `legacy-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
   });
@@ -93,10 +101,12 @@
     targetSelect.disabled = true;
 
     const chance = successChance(source, target);
-    const won = Math.random() * 100 < chance;
-    const angle = won ? Math.random() * chance * 3.6 : chance * 3.6 + Math.random() * (360 - chance * 3.6);
+    const chanceAngle = chance * 3.6;
+    const finalAngle = Math.random() * 360;
+    // The pointer's final angle selects the same green-win / black-loss sector shown by the wheel.
+    const won = finalAngle < chanceAngle;
     if (pointer) {
-      pointer.style.setProperty('--spin-angle', `${1080 + angle}deg`);
+      pointer.style.setProperty('--spin-angle', `${1080 + finalAngle}deg`);
       pointer.classList.add('spinning');
     }
     if (result) { result.textContent = 'Колесо вращается…'; result.className = 'upgrade-result'; }
@@ -128,7 +138,6 @@
     toast(`${item.name} продан за ${fmt(amount)} демо-TON`);
   }
 
-  // Add sale buttons to inventory cards when the app renders/re-renders inventory.
   const inventoryGrid = $('#inventoryGrid');
   if (inventoryGrid) new MutationObserver(() => {
     $$('.gift', inventoryGrid).forEach(card => {
@@ -146,35 +155,22 @@
     });
   }).observe(inventoryGrid, { childList: true, subtree: true });
 
-  // Show possible drops first; the confirmed action is the only one that charges and opens.
   document.addEventListener('click', event => {
     const button = event.target.closest('button[data-action]');
     if (!button) return;
     const action = button.dataset.action;
     if (action === 'case' || action === 'case-again') {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      openCasePreview(button.dataset.id);
+      event.preventDefault(); event.stopImmediatePropagation(); openCasePreview(button.dataset.id);
     } else if (action === 'case-confirm') {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      openCase(button.dataset.id);
+      event.preventDefault(); event.stopImmediatePropagation(); openCase(button.dataset.id);
     } else if (action === 'open-upgrade') {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      openUpgrader();
+      event.preventDefault(); event.stopImmediatePropagation(); openUpgrader();
     } else if (action === 'upgrade-drop') {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      openUpgrader(button.dataset.uid);
+      event.preventDefault(); event.stopImmediatePropagation(); openUpgrader(button.dataset.uid);
     } else if (action === 'upgrade-spin') {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      runUpgrade();
+      event.preventDefault(); event.stopImmediatePropagation(); runUpgrade();
     } else if (action === 'sell-gift') {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      sellGift(button.dataset.uid);
+      event.preventDefault(); event.stopImmediatePropagation(); sellGift(button.dataset.uid);
     }
   }, true);
 
@@ -186,7 +182,6 @@
     }
   });
 
-  // Add a one-tap path from a case prize to the same full upgrader used by the Games tab.
   const sheet = $('#sheet');
   if (sheet) new MutationObserver(() => {
     const resultCard = $('.result-card', sheet);
