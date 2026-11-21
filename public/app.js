@@ -1,73 +1,696 @@
 'use strict';
 
+/* =========================================================
+   Gift Drop Gorilla — клиент.
+   Баланс, инвентарь и результаты игр считает ТОЛЬКО сервер.
+   Здесь — отображение, анимации и вызовы API.
+   ========================================================= */
+
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
-const gifts = [
-  { id:'clover', name:'Lucky Clover', value:.8, rarity:'Common', img:'gifts/clover.svg' },
-  { id:'balloon', name:'Balloon', value:1.2, rarity:'Common', img:'gifts/balloon.svg' },
-  { id:'teddy', name:'Teddy Bear', value:1.8, rarity:'Common', img:'gifts/teddy.svg' },
-  { id:'gift', name:'Gift Box', value:2.5, rarity:'Common', img:'gifts/gift.svg' },
-  { id:'diamond', name:'Blue Diamond', value:5, rarity:'Rare', img:'gifts/diamond.svg' },
-  { id:'moon', name:'Moon', value:8.5, rarity:'Rare', img:'gifts/moon.svg' },
-  { id:'rocket', name:'Rocket', value:12, rarity:'Rare', img:'gifts/rocket.svg' },
-  { id:'ufo', name:'UFO', value:18, rarity:'Epic', img:'gifts/ufo.svg' },
-  { id:'crown', name:'Crown', value:30, rarity:'Epic', img:'gifts/crown.svg' },
-  { id:'ring', name:'Ring', value:45, rarity:'Epic', img:'gifts/ring.svg' },
-  { id:'dragon', name:'Dragon', value:80, rarity:'Mythic', img:'gifts/dragon.svg' },
-  { id:'cosmos', name:'Cosmos', value:150, rarity:'Ultra', img:'gifts/cosmos.svg' },
-  { id:'gorilla', name:'Golden Gorilla', value:250, rarity:'Ultra', img:'gifts/gorilla.svg' }
-];
-const giftById = Object.fromEntries(gifts.map(g => [g.id,g]));
-const cases = [
-  {id:'starter',name:'Starter Drop',price:1.6,art:'gift',desc:'Первый шаг в коллекцию',pool:[['clover',40],['balloon',28],['teddy',18],['gift',10],['diamond',4]]},
-  {id:'lucky',name:'Lucky Box',price:2.6,art:'clover',desc:'Немного удачи',pool:[['clover',15],['balloon',20],['teddy',25],['gift',25],['diamond',10],['moon',5]]},
-  {id:'neon',name:'Neon Case',price:5.6,art:'diamond',desc:'Яркие редкие предметы',pool:[['balloon',10],['teddy',15],['gift',20],['diamond',25],['moon',20],['rocket',10]]},
-  {id:'moon',name:'Moon Case',price:9,art:'moon',desc:'Ночная коллекция',pool:[['teddy',8],['gift',12],['diamond',20],['moon',30],['rocket',20],['ufo',10]]},
-  {id:'rocket',name:'Rocket Case',price:15,art:'rocket',desc:'Для больших мечтаний',pool:[['gift',5],['diamond',12],['moon',18],['rocket',30],['ufo',25],['crown',10]]},
-  {id:'royal',name:'Royal Case',price:24,art:'crown',desc:'Королевские предметы',pool:[['diamond',5],['moon',10],['rocket',20],['ufo',25],['crown',30],['ring',10]]},
-  {id:'vault',name:'Diamond Vault',price:41,art:'diamond',desc:'Бриллиантовый набор',pool:[['moon',5],['rocket',10],['ufo',15],['crown',25],['ring',30],['dragon',15]]},
-  {id:'mythic',name:'Mythic Chest',price:74,art:'dragon',desc:'Очень редкая коллекция',pool:[['rocket',5],['ufo',10],['crown',15],['ring',20],['dragon',35],['cosmos',15]]},
-  {id:'gold',name:'Gorilla Gold',price:114,art:'gorilla',desc:'Золотой дроп',pool:[['ufo',5],['crown',12],['ring',15],['dragon',30],['cosmos',28],['gorilla',10]]},
-  {id:'genesis',name:'Genesis Ultra',price:150,art:'cosmos',desc:'Самая редкая коллекция',pool:[['crown',5],['ring',10],['dragon',25],['cosmos',40],['gorilla',20]]}
-];
-const fmt = n => new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(Number(n)||0);
-const defaults = {coins:100,inventory:[],friends:0,gamesPlayed:0,casesOpened:0,tasks:{},ref:`GDG-${Math.random().toString(36).slice(2,8).toUpperCase()}`};
-let state;
-try { state={...defaults,...JSON.parse(localStorage.getItem('gdg_v4_state')||'{}')}; } catch { state={...defaults}; }
-if (!Array.isArray(state.inventory)) state.inventory=[];
-if (!state.tasks || typeof state.tasks!=='object') state.tasks={};
-let timers=[];
-let toastTimer;
-let aviatorRound=null;
-let aviatorBetPlaced=false;
-let ladderRound=null;
-let upgradeIndex=0;
+const fmt = (n) => new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 }).format(Number(n) || 0);
+const round2 = (n) => Math.round(n * 100) / 100;
+const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 
-function toast(message){const el=$('#toast');if(!el)return;el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2400);}
-function save(){try{localStorage.setItem('gdg_v4_state',JSON.stringify(state));}catch{}renderAll();}
-function itemCard(g,from=''){return `<article class="gift"><span class="gift-img"><img src="${g.img}" alt=""></span><b>${g.name}</b><small>${fmt(g.value)} TON</small><span class="rarity r-${String(g.rarity).toLowerCase()}">${g.rarity}</span>${from?`<span class="from">${from}</span>`:''}</article>`;}
-function renderCases(){const html=cases.map(c=>`<article class="case"><div class="case-top"><span class="rarity">DEMO</span><span>${fmt(c.price)} TON</span></div><div class="case-art"><img src="gifts/${c.art}.svg" alt=""></div><h3>${c.name}</h3><p>${c.desc}</p><button class="btn wide" data-action="case" data-id="${c.id}">Открыть · ${fmt(c.price)} TON</button></article>`).join('');if($('#caseGrid'))$('#caseGrid').innerHTML=html;if($('#homeCases'))$('#homeCases').innerHTML=cases.slice(0,3).map(c=>`<article class="case"><div class="case-art"><img src="gifts/${c.art}.svg" alt=""></div><h3>${c.name}</h3><button class="btn wide" data-action="case" data-id="${c.id}">Открыть · ${fmt(c.price)}</button></article>`).join('');}
-function renderTasks(){const tasks=[{id:'channel',title:'Подписаться на канал',desc:'+2 TON · проверка демонстрационная',amount:2,art:'gifts/gift.svg'},{id:'case',title:'Открыть первый кейс',desc:'+1 TON · открой любой кейс',amount:1,art:'gifts/clover.svg',ready:state.casesOpened>0},{id:'game',title:'Сыграть в любую игру',desc:'+1 TON · сыграй в демо-игру',amount:1,art:'gifts/bolt.svg',ready:state.gamesPlayed>0}];const el=$('#taskList');if(!el)return;el.innerHTML=tasks.map(t=>`<div class="task ${state.tasks[t.id]?'done':''}"><span class="task-art"><img src="${t.art}" alt=""></span><div class="task-body"><b>${t.title}</b><small>${t.desc}</small></div><button class="btn small" data-action="claim" data-task="${t.id}" data-reward="${t.amount}" ${(state.tasks[t.id]||t.ready===false)?'disabled':''}>${state.tasks[t.id]?'Готово':t.ready===false?'Сначала':'Забрать'}</button></div>`).join('');}
-function renderAll(){if($('#balance'))$('#balance').textContent=fmt(state.coins);if($('#statGifts'))$('#statGifts').textContent=state.inventory.length;if($('#statGames'))$('#statGames').textContent=state.gamesPlayed;if($('#statFriends'))$('#statFriends').textContent=`${state.friends}/5`;if($('#giftCatalog'))$('#giftCatalog').innerHTML=gifts.map(g=>itemCard(g)).join('');if($('#inventoryGrid'))$('#inventoryGrid').innerHTML=state.inventory.length?state.inventory.map(g=>itemCard(g,g.from)).join(''):'<div class="empty">Инвентарь пуст.<br>Открой кейс, чтобы получить подарок.</div>';if($('#inventoryValue'))$('#inventoryValue').textContent=`${fmt(state.inventory.reduce((s,g)=>s+Number(g.value||0),0))} TON`;if($('#refLink'))$('#refLink').value=`https://t.me/your_bot?start=${state.ref}`;if($('#friendsBar'))$('#friendsBar').style.width=`${Math.min(100,state.friends/5*100)}%`;if($('#friendsText'))$('#friendsText').textContent=`Друзей: ${state.friends}/5`;if($('#withdrawBtn'))$('#withdrawBtn').disabled=state.friends<5;if($('#topupBalance'))$('#topupBalance').textContent=fmt(state.coins);renderCases();renderTasks();}
-function navigate(page){const target=$(`#page-${page}`);if(!target)return;$$('.page').forEach(p=>p.classList.toggle('active',p===target));$$('.tab').forEach(b=>b.classList.toggle('active',b.dataset.page===page));window.scrollTo({top:0,behavior:'smooth'});}
-function closeModal(){$('#modal')?.classList.remove('show');document.body.classList.remove('locked');timers.forEach(clearTimeout);timers=[];}
-function openModal(html){closeModal();const sheet=$('#sheet');if(!sheet)return;sheet.innerHTML=html;$('#modal').classList.add('show');document.body.classList.add('locked');}
-function weightedPick(pool){let r=Math.random()*pool.reduce((s,p)=>s+p[1],0);for(const[id,w]of pool){r-=w;if(r<=0)return giftById[id];}return giftById[pool[pool.length-1][0]];}
-function openCase(id){const c=cases.find(x=>x.id===id);if(!c)return;if(state.coins<c.price)return toast('Недостаточно демо-TON');state.coins=Math.round((state.coins-c.price)*100)/100;const prize=weightedPick(c.pool);save();const cells=Array.from({length:44},(_,i)=>giftById[i===40?prize.id:weightedPick(c.pool).id]);openModal(`<div class="sheet-head"><div><div class="eyebrow">DEMO DROP</div><h2>${c.name}</h2></div><button class="x" data-action="close">✕</button></div><p class="muted" style="font-size:11px">Лента крутится — предмет выбирается случайно.</p><div class="reel-wrap"><div class="reel-line"></div><div class="reel" id="caseReel">${cells.map(g=>`<div class="reel-item"><img src="${g.img}" alt=""><small>${fmt(g.value)}</small></div>`).join('')}</div></div><p class="fine">Открываем кейс…</p>`);requestAnimationFrame(()=>requestAnimationFrame(()=>{const reel=$('#caseReel');if(reel){const width=reel.parentElement.clientWidth;reel.style.transform=`translate3d(${-(40*96+44-width/2)}px,0,0)`;}}));timers.push(setTimeout(()=>{state.inventory.unshift({...prize,uid:`${Date.now()}-${Math.random()}`,from:c.name});state.casesOpened++;save();const sheet=$('#sheet');if(sheet)sheet.innerHTML=`<div class="sheet-head"><div><div class="eyebrow">DEMO DROP</div><h2>${c.name}</h2></div><button class="x" data-action="close">✕</button></div><div class="result-card"><img class="result-img" src="${prize.img}" alt=""><h2>${prize.name}</h2><span>${fmt(prize.value)} TON</span><p class="muted">Демонстрационный дроп</p><div class="result-actions"><button class="btn soft" data-action="case-again" data-id="${c.id}">Ещё раз</button><button class="btn" data-go="inventory">В инвентарь</button></div></div>`;},4300));}
-function finishGame(message){state.gamesPlayed++;save();toast(message);}
-function openGame(type){if(type==='aviator'){openModal(`<div class="sheet-head"><div><div class="eyebrow">DEMO GAME</div><h2>Aviator</h2></div><button class="x" data-action="close">✕</button></div><div class="avi-stage"><div class="avi-top"><div><div class="avi-mult" id="aviMult">1.00×</div><div class="avi-payout" id="aviPayout">Выбери ставку и цель</div></div></div><canvas id="aviCanvas"></canvas><div class="avi-overlay" id="aviOverlay"></div></div><label class="label">Ставка (демо-TON)</label><div class="avi-betrow"><button class="stepbtn" data-action="bet-change" data-delta="-1">−</button><input class="input" id="aviBet" type="number" min="1" value="1"><button class="stepbtn" data-action="bet-change" data-delta="1">+</button></div><label class="label" for="aviTarget">Целевой множитель</label><input class="input" id="aviTarget" type="number" min="1.1" max="80" step="0.1" value="2"><div class="avi-actions"><button class="btn" data-action="avi-bet-place">Поставить</button><button class="btn soft" data-action="avi-start" disabled>Старт</button></div><p class="fine">Выигрыш начисляется только при достижении цели до краша. Иначе ставка проиграна. Демо-режим.</p>`);return;}if(type==='ladder'){openModal(`<div class="sheet-head"><div><div class="eyebrow">DEMO GAME</div><h2>Лесенка</h2></div><button class="x" data-action="close">✕</button></div><div class="lad-top"><div class="lad-metric"><small>Этаж</small><b id="ladStep">0/12</b></div><div class="lad-metric"><small>Множитель</small><b id="ladMult">1.00×</b></div><div class="lad-metric"><small>Бомбы</small><b id="ladBombCount">3</b></div></div><label class="label" for="ladBet">Ставка (демо-TON)</label><input class="input" id="ladBet" type="number" min="1" value="1"><label class="label" for="ladBombs">Количество бомб на этаже</label><select class="input" id="ladBombs">${Array.from({length:11},(_,i)=>`<option value="${i+1}" ${i===2?'selected':''}>${i+1}</option>`).join('')}</select><div class="lad-controls" id="ladControls"><button class="btn wide" data-action="lad-start">Начать раунд</button></div><p class="lad-status" id="ladStatus">Выбери количество бомб и начни раунд.</p><div class="ladder-board" id="ladderBoard"></div><p class="fine">В каждом этаже выбери безопасную клетку. Бомба означает проигрыш. После безопасного шага множитель растёт, выигрыш можно забрать.</p>`);renderLadder();return;}if(type==='upgrade'){openModal(`<div class="sheet-head"><div><div class="eyebrow">DEMO GAME</div><h2>Upgrade</h2></div><button class="x" data-action="close">✕</button></div><p class="muted">Выбери предмет из инвентаря для апгрейда.</p><div class="up-donors" id="upDonors"></div><div id="upResult"></div><button class="btn wide" data-action="up-spin">Апгрейд</button><p class="fine">При неудаче предмет теряется. Демо-режим.</p>`);renderUpgradeDonorsAfterSpin();return;}if(type==='arena'){openModal(`<div class="sheet-head"><div><div class="eyebrow">DEMO GAME</div><h2>Gift Arena</h2></div><button class="x" data-action="close">✕</button></div><div class="arena-stage"><div class="arena-orb" id="arenaOrb"><img src="gifts/arena.svg" alt=""></div></div><p class="arena-msg" id="arenaMsg">Запусти демонстрационный розыгрыш</p><button class="btn wide" data-action="arena-spin">Запустить розыгрыш</button><p class="fine">Виртуальный розыгрыш без ставок и выплат.</p>`);}}
-function placeAviatorBet(){const input=$('#aviBet');const bet=Math.max(1,Number(input?.value)||1);const target=Number($('#aviTarget')?.value);if(state.coins<bet)return toast('Недостаточно демо-TON');if(!Number.isFinite(target)||target<1.1||target>80)return toast('Цель: от 1,1× до 80×');state.coins-=bet;save();aviatorBetPlaced=true;if(input)input.disabled=true;$('#aviTarget').disabled=true;$('[data-action="avi-bet-place"]').disabled=true;$('[data-action="avi-start"]').disabled=false;toast(`Ставка ${fmt(bet)} TON принята`);}
-function startAviator(){if(!aviatorBetPlaced)return toast('Сначала поставь ставку');aviatorBetPlaced=false;const bet=Math.max(1,Number($('#aviBet')?.value)||1);const target=Number($('#aviTarget')?.value);const crash=1.1+Math.random()*5;aviatorRound={bet,target,crash,mult:1,start:performance.now(),ended:false};const overlay=$('#aviOverlay');overlay.classList.remove('show');overlay.innerHTML='';$('#aviPayout').textContent=`Цель: ${target.toFixed(2)}× · в полёте…`;$('#avi-start');$('[data-action="avi-start"]').disabled=true;function finish(won){const r=aviatorRound;if(!r||r.ended)return;r.ended=true;if(won){const win=Math.round(r.bet*r.target*100)/100;state.coins+=win;overlay.classList.add('show');overlay.innerHTML=`<div class="avi-result green"><b>ЦЕЛЬ ДОСТИГНУТА</b><span>+${fmt(win)} TON</span></div>`;$('#aviPayout').textContent=`Выигрыш: ${fmt(win)} TON`;finishGame(`+${fmt(win)} демо-TON`);}else{overlay.classList.add('show');overlay.innerHTML=`<div class="avi-result red"><b>CRASH</b><span>${r.crash.toFixed(2)}×</span></div>`;$('#aviPayout').textContent='Краш до цели · ставка проиграна';finishGame('Раунд завершён · ставка проиграна');}$('#aviBet').disabled=false;$('#aviTarget').disabled=false;$('[data-action="avi-bet-place"]').disabled=false;$('[data-action="avi-start"]').disabled=true;}function frame(now){const r=aviatorRound;if(!r||r.ended)return;r.mult=Math.exp((now-r.start)*.00013);$('#aviMult').textContent=`${r.mult.toFixed(2)}×`;const canvas=$('#aviCanvas'),ctx=canvas.getContext('2d'),dpr=devicePixelRatio||1;canvas.width=canvas.clientWidth*dpr;canvas.height=canvas.clientHeight*dpr;ctx.clearRect(0,0,canvas.width,canvas.height);ctx.strokeStyle='#ff6b5c';ctx.lineWidth=4*dpr;ctx.beginPath();ctx.moveTo(20*dpr,canvas.height-20*dpr);ctx.lineTo(canvas.width*Math.min(.9,.15+(r.mult-1)*.12),canvas.height*Math.max(.15,.85-(r.mult-1)*.12));ctx.stroke();if(r.crash<=r.target&&r.mult>=r.crash)return finish(false);if(r.mult>=r.target)return finish(true);if(r.mult>=r.crash)return finish(false);r.raf=requestAnimationFrame(frame);}aviatorRound.raf=requestAnimationFrame(frame);}
-function cashAviator(){toast('Выигрыш начисляется при достижении целевого множителя.');}
-function ladderMultiplier(step){return 1+(Number(step)||0)*.35;}
-function startLadder(){const bet=Math.max(1,Number($('#ladBet')?.value)||1),bombs=Math.max(1,Math.min(11,Number($('#ladBombs')?.value)||3));if(state.coins<bet)return toast('Недостаточно демо-TON');state.coins-=bet;save();ladderRound={bet,bombs,step:0,finished:false,safeCells:[],bombCells:[],result:''};renderLadder();}
-function renderLadder(){const r=ladderRound,board=$('#ladderBoard'),step=$('#ladStep'),mult=$('#ladMult'),bomb=$('#ladBombCount'),controls=$('#ladControls'),status=$('#ladStatus');if(step)step.textContent=`${r?r.step:0}/12`;if(mult)mult.textContent=`${ladderMultiplier(r?r.step:0).toFixed(2)}×`;if(bomb)bomb.textContent=String(r?r.bombs:($('#ladBombs')?.value||3));if(status)status.textContent=!r?'Выбери количество бомб и начни раунд.':r.finished?r.result:`Этаж ${r.step+1} · выбери безопасную клетку`;if(controls)controls.innerHTML=!r?'<button class="btn wide" data-action="lad-start">Начать раунд</button>':r.finished?'<button class="btn wide" data-action="lad-start">Начать новый раунд</button>':r.step?`<button class="btn soft wide" data-action="lad-cash">Забрать ${fmt(Math.round(r.bet*ladderMultiplier(r.step)*100)/100)} TON</button>`:'<div class="lad-prompt">Выбери одну клетку на первом этаже</div>';if(!board)return;if(!r){board.innerHTML='';return;}board.innerHTML=Array.from({length:12},(_,f)=>{const current=f===r.step&&!r.finished,past=f<r.step&&!r.finished,cells=Array.from({length:12},(_,c)=>{const safe=r.safeCells.some(([rf,rc])=>rf===f&&rc===c),hit=r.bombCells.some(([rf,rc])=>rf===f&&rc===c);return `<button class="ladder-spot ${safe?'safe':''} ${hit?'hit':''}" data-action="ladder-pick" data-cell="${c}" ${current?'':'disabled'}>${hit?'💣':safe?'✓':c+1}</button>`;}).join('');return `<div class="ladder-floor ${current?'current':''} ${past?'passed':''}"><span class="ladder-floor-label">${f+1}</span><div class="ladder-spots">${cells}</div></div>`;}).join('');}
-function handleLadderPick(cell){const r=ladderRound;if(!r||r.finished||cell<0||cell>11)return;const bombs=new Set();while(bombs.size<r.bombs)bombs.add(Math.floor(Math.random()*12));if(bombs.has(cell)){r.finished=true;r.bombCells.push([r.step,cell]);r.result=`Бомба на ${r.step+1} этаже. Ставка проиграна.`;renderLadder();finishGame('Бомба! Раунд проигран');return;}r.safeCells.push([r.step,cell]);r.step++;if(r.step===12){const win=Math.round(r.bet*ladderMultiplier(r.step)*100)/100;r.finished=true;r.result=`Все 12 этажей пройдены! Выигрыш: ${fmt(win)} TON`;state.coins+=win;save();renderLadder();finishGame(`+${fmt(win)} демо-TON`);return;}renderLadder();toast(`Безопасно! Множитель ${ladderMultiplier(r.step).toFixed(2)}×`);}
-function ladderCash(){const r=ladderRound;if(!r||r.finished||!r.step)return;const win=Math.round(r.bet*ladderMultiplier(r.step)*100)/100;state.coins+=win;r.finished=true;r.result=`Забрано: ${fmt(win)} TON`;save();renderLadder();toast(`Забрано +${fmt(win)} демо-TON`);}
-function spinUpgrade(){if(!state.inventory.length)return toast('Сначала открой кейс');const item=state.inventory[upgradeIndex]||state.inventory[0],won=Math.random()<.4;if(won){const target=gifts.find(g=>g.value>=item.value*2)||gifts[gifts.length-1];state.inventory.splice(upgradeIndex,1,{...target,uid:String(Date.now()),from:'Upgrade'});$('#upResult').textContent=`Успех: ${target.name}`;}else{state.inventory.splice(upgradeIndex,1);$('#upResult').textContent='Неудача: предмет потерян в демо-режиме';}state.gamesPlayed++;save();renderUpgradeDonorsAfterSpin();}
-function renderUpgradeDonorsAfterSpin(){const el=$('#upDonors');if(el)el.innerHTML=state.inventory.length?state.inventory.map((it,i)=>`<button class="up-donor ${i===upgradeIndex?'on':''}" data-action="up-select" data-index="${i}"><img src="${it.img}" alt=""><b>${it.name}</b><small>${fmt(it.value)} TON</small></button>`).join(''):'<div class="empty">Инвентарь пуст</div>';}
-function spinArena(){const msg=$('#arenaMsg'),orb=$('#arenaOrb');if(msg)msg.textContent='Розыгрыш идёт…';orb?.classList.add('spin');timers.push(setTimeout(()=>{if(msg)msg.textContent=Math.random()<.25?'Ты выиграл демо-розыгрыш!':'Победил демо-игрок';orb?.classList.remove('spin');finishGame('Розыгрыш завершён');},1200));}
-document.addEventListener('click',event=>{const target=event.target.closest('button');if(!target)return;if(target.dataset.page){navigate(target.dataset.page);return;}if(target.dataset.go){navigate(target.dataset.go);return;}switch(target.dataset.action){case'open-aviator':openGame('aviator');break;case'open-ladder':openGame('ladder');break;case'open-upgrade':openGame('upgrade');break;case'open-arena':openGame('arena');break;case'close':closeModal();break;case'case':case'again':openCase(target.dataset.id);break;case'case-again':openCase(target.dataset.id);break;case'topup-add':state.coins+=Number(target.dataset.amount)||0;save();toast('Демо-баланс пополнен');break;case'add-friend':state.friends=Math.min(5,state.friends+1);state.coins++;save();toast('Добавлен тест-друг · +1 TON');break;case'copy-ref':{const input=$('#refLink');if(input&&navigator.clipboard)navigator.clipboard.writeText(input.value).then(()=>toast('Ссылка скопирована')).catch(()=>toast('Скопируй ссылку вручную'));else toast('Скопируй ссылку вручную');break;}case'withdraw':toast(state.friends>=5?'Демо-вывод: реальные выплаты не подключены':`Нужно ещё ${5-state.friends} друзей`);break;case'claim':{const id=target.dataset.task;if(state.tasks[id])return toast('Награда уже получена');if(id==='case'&&!state.casesOpened||id==='game'&&!state.gamesPlayed)return toast('Сначала выполни задание');state.tasks[id]=true;state.coins+=Number(target.dataset.reward)||0;save();toast('Награда получена');break;}case'bet-change':{const input=$('#aviBet');if(input)input.value=Math.max(1,(Number(input.value)||1)+(Number(target.dataset.delta)||0));break;}case'avi-bet-place':placeAviatorBet();break;case'avi-start':startAviator();break;case'avi-cash':cashAviator();break;case'lad-start':startLadder();break;case'lad-cash':ladderCash();break;case'ladder-pick':handleLadderPick(Number(target.dataset.cell));break;case'up-select':upgradeIndex=Number(target.dataset.index)||0;$$('.up-donor').forEach((el,i)=>el.classList.toggle('on',i===upgradeIndex));break;case'up-spin':spinUpgrade();break;case'arena-spin':spinArena();break;}});
-document.addEventListener('keydown',event=>{if(event.key==='Escape')closeModal();});
-window.addEventListener('load',()=>setTimeout(()=>$('#boot')?.classList.add('done'),500));
-renderAll();
+const tg = window.Telegram && window.Telegram.WebApp;
+const TOKEN_KEY = 'gdg_guest_token';
+
+let catalog = null;
+let giftById = {};
+let caseById = {};
+let state = null;          // профиль игрока с сервера
+let token = '';
+let inflight = false;
+let timers = [];
+let toastTimer;
+let pendingUser = null;    // результат, который покажем после анимации
+let aviatorRun = null;
+let ladderUi = { done: false };
+let weeklyReceivedAt = 0;
+
+/* ---------- Сеть ---------- */
+class ApiError extends Error {
+  constructor(code) { super(code); this.code = code; }
+}
+
+const ERRORS = {
+  network: 'Нет связи с сервером',
+  rate_limited: 'Слишком много запросов, подожди немного',
+  unauthorized: 'Сессия истекла, перезапусти приложение',
+  auth_required: 'Открой приложение через Telegram',
+  bad_init_data: 'Не удалось проверить Telegram-сессию. Перезапусти приложение',
+  telegram_not_configured: 'Бот на сервере не настроен',
+  banned: 'Аккаунт заблокирован',
+  not_enough_coins: 'Недостаточно демо-TON',
+  bad_bet: 'Некорректная ставка',
+  bad_target: 'Некорректная цель',
+  bad_bombs: 'Некорректное число бомб',
+  bad_cell: 'Некорректная клетка',
+  bad_case: 'Кейс не найден',
+  bad_item: 'Предмет не найден',
+  item_not_found: 'Подарок уже отсутствует в инвентаре',
+  inventory_full: 'Инвентарь переполнен',
+  round_active: 'Сначала закончи текущий раунд',
+  no_round: 'Раунд не найден',
+  nothing_to_cash: 'Сначала пройди хотя бы один этаж',
+  already_claimed: 'Награда уже получена',
+  task_not_ready: 'Сначала выполни задание',
+  task_unavailable: 'Задание сейчас недоступно',
+  weekly_not_ready: 'Награда ещё недоступна',
+  promo_invalid: 'Промокод не найден или недействителен',
+  promo_used: 'Ты уже использовал этот промокод',
+  internal_error: 'Ошибка сервера, попробуй позже'
+};
+const errMsg = (err) => ERRORS[err && err.code] || 'Что-то пошло не так';
+
+async function request(path, body, useToken = true) {
+  const headers = {};
+  if (useToken && token) headers.Authorization = `Bearer ${token}`;
+  const options = { method: body === undefined ? 'GET' : 'POST', headers };
+  if (body !== undefined) {
+    headers['Content-Type'] = 'application/json';
+    options.body = JSON.stringify(body);
+  }
+  let res;
+  try { res = await fetch(`/api${path}`, options); } catch { throw new ApiError('network'); }
+  let data = null;
+  try { data = await res.json(); } catch { /* пустой ответ */ }
+  if (!res.ok || !data || data.ok === false) throw new ApiError((data && data.error) || (res.status === 429 ? 'rate_limited' : 'internal_error'));
+  return data;
+}
+
+async function authenticate() {
+  const initData = tg && tg.initData;
+  if (initData) {
+    const data = await request('/auth', { initData }, false);
+    token = data.token;
+    return data.user;
+  }
+  if (!catalog.config.guests) throw new ApiError('auth_required');
+  const stored = localStorage.getItem(TOKEN_KEY);
+  if (stored) {
+    token = stored;
+    try { return (await request('/me')).user; } catch { /* токен устарел — создадим нового гостя */ }
+  }
+  const data = await request('/auth', { guest: true }, false);
+  token = data.token;
+  try { localStorage.setItem(TOKEN_KEY, token); } catch { /* приватный режим */ }
+  return data.user;
+}
+
+async function api(path, body) {
+  try {
+    return await request(path, body);
+  } catch (err) {
+    if (err.code !== 'unauthorized') throw err;
+    await authenticate();
+    return request(path, body);
+  }
+}
+
+// Один запрос за раз: защита от двойных кликов и гонок на клиенте.
+async function guard(fn) {
+  if (inflight) return;
+  inflight = true;
+  try { await fn(); } catch (err) { toast(errMsg(err)); } finally { inflight = false; }
+}
+
+/* ---------- Состояние и вспомогательное ---------- */
+const view = (item) => {
+  const gift = giftById[item.id];
+  return gift ? { ...gift, uid: item.uid, from: item.from } : null;
+};
+const inventory = () => (state ? state.inventory.map(view).filter(Boolean) : []);
+
+function applyUser(user) {
+  state = user;
+  weeklyReceivedAt = performance.now();
+  renderAll();
+}
+
+function deferUser(user) { pendingUser = user; }
+function settle() {
+  if (!pendingUser) return;
+  const user = pendingUser;
+  pendingUser = null;
+  applyUser(user);
+}
+
+function toast(message) {
+  const el = $('#toast');
+  if (!el) return;
+  el.textContent = message;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+function fatal(message) {
+  const sub = $('.boot-sub');
+  if (sub) sub.textContent = message;
+  const bar = $('.boot-bar');
+  if (bar) bar.style.display = 'none';
+}
+
+/* ---------- Рендер ---------- */
+function itemCard(g, { from = '', uid = '', actions = false } = {}) {
+  return `<article class="gift"><span class="gift-img"><img src="${esc(g.img)}" alt=""></span><b>${esc(g.name)}</b><small>${fmt(g.value)} TON</small><span class="rarity r-${esc(String(g.rarity).toLowerCase())}">${esc(g.rarity)}</span>${from ? `<span class="from">${esc(from)}</span>` : ''}${actions ? `<button class="btn soft small gift-sell-button" data-action="sell-gift" data-uid="${esc(uid)}">Продать · ${fmt(g.value)} TON</button>` : ''}</article>`;
+}
+
+function renderCases() {
+  const grid = $('#caseGrid');
+  if (grid) {
+    grid.innerHTML = catalog.cases.map((c) => `<article class="case"><div class="case-top"><span class="rarity">DEMO</span><span>${fmt(c.price)} TON</span></div><div class="case-art"><img src="gifts/${esc(c.art)}.svg" alt=""></div><h3>${esc(c.name)}</h3><p>${esc(c.desc)}</p><button class="btn wide" data-action="case" data-id="${esc(c.id)}">Открыть · ${fmt(c.price)} TON</button></article>`).join('');
+  }
+  const home = $('#homeCases');
+  if (home) {
+    home.innerHTML = catalog.cases.slice(0, 3).map((c) => `<article class="case"><div class="case-art"><img src="gifts/${esc(c.art)}.svg" alt=""></div><h3>${esc(c.name)}</h3><button class="btn wide" data-action="case" data-id="${esc(c.id)}">Открыть · ${fmt(c.price)}</button></article>`).join('');
+  }
+}
+
+function renderTasks() {
+  const el = $('#taskList');
+  if (!el) return;
+  el.innerHTML = catalog.tasks.map((t) => {
+    const done = Boolean(state.tasks[t.id]);
+    const unavailable = t.id === 'channel' && !catalog.config.channelTask;
+    const notReady = (t.id === 'case' && state.stats.cases < 1) || (t.id === 'game' && state.stats.games < 1);
+    const label = done ? 'Готово' : unavailable ? 'Скоро' : notReady ? 'Сначала' : t.id === 'channel' ? 'Проверить' : 'Забрать';
+    const link = t.id === 'channel' && catalog.config.channelUrl && !done
+      ? `<button class="btn soft small" data-action="open-channel">Открыть</button>` : '';
+    return `<div class="task ${done ? 'done' : ''}"><span class="task-art"><img src="${esc(t.art)}" alt=""></span><div class="task-body"><b>${esc(t.title)}</b><small>+${fmt(t.amount)} TON · ${esc(t.desc)}</small></div>${link}<button class="btn small" data-action="claim" data-task="${esc(t.id)}" ${done || unavailable || notReady ? 'disabled' : ''}>${label}</button></div>`;
+  }).join('');
+}
+
+function leftText(ms) {
+  const total = Math.max(0, Math.ceil(ms / 60000));
+  const days = Math.floor(total / 1440);
+  const hours = Math.floor((total % 1440) / 60);
+  const mins = total % 60;
+  if (days) return `${days} д ${hours} ч`;
+  if (hours) return `${hours} ч ${mins} мин`;
+  return `${Math.max(1, mins)} мин`;
+}
+
+function renderWeekly() {
+  const el = $('#weeklyCard');
+  if (!el || !state) return;
+  const w = state.weekly;
+  const elapsed = performance.now() - weeklyReceivedAt;
+  const remaining = w.nextClaimAt ? w.nextClaimAt - w.serverNow - elapsed : 0;
+  const ready = w.canClaim || remaining <= 0;
+  const plan = w.plan.map((p, i) => {
+    const gift = p.bonusGift ? giftById[p.bonusGift] : null;
+    return `<div class="weekly-day ${i === 0 ? 'next' : ''}"><small>Нед. ${p.week}</small><b>+${fmt(p.coins)}</b>${gift ? `<img src="${esc(gift.img)}" alt="${esc(gift.name)}" title="${esc(gift.name)}">` : '<span class="weekly-ton">TON</span>'}</div>`;
+  }).join('');
+  el.innerHTML = `<div class="weekly-head"><div><h3>Еженедельная награда</h3><p class="muted">Заходи раз в неделю: чем длиннее серия, тем больше награда</p></div><div class="weekly-streak"><small>Серия</small><b>${w.streak}</b></div></div><div class="weekly-plan">${plan}</div><button class="btn wide" data-action="weekly-claim" ${ready ? '' : 'disabled'}>${ready ? `Забрать +${fmt(w.reward)} TON` : `Следующая награда через ${leftText(remaining)}`}</button><p class="fine">Если пропустить больше двух недель, серия сбрасывается.</p>`;
+}
+
+function refLink() {
+  return catalog.config.botUsername && state ? `https://t.me/${catalog.config.botUsername}?startapp=${state.ref}` : '';
+}
+
+function renderAll() {
+  if (!state) return;
+  const set = (sel, text) => { const el = $(sel); if (el) el.textContent = text; };
+  const items = inventory();
+  const friends = Math.min(5, state.friends);
+  set('#balance', fmt(state.coins));
+  set('#statGifts', items.length);
+  set('#statGames', state.stats.games);
+  set('#statFriends', `${friends}/5`);
+  set('#inventoryValue', `${fmt(items.reduce((sum, g) => sum + g.value, 0))} TON`);
+  set('#friendsText', `Друзей: ${state.friends}`);
+  const catalogEl = $('#giftCatalog');
+  if (catalogEl) catalogEl.innerHTML = catalog.gifts.map((g) => itemCard(g)).join('');
+  const inv = $('#inventoryGrid');
+  if (inv) inv.innerHTML = items.length ? items.map((g) => itemCard(g, { from: g.from, uid: g.uid, actions: true })).join('') : '<div class="empty">Инвентарь пуст.<br>Открой кейс, чтобы получить подарок.</div>';
+  const ref = $('#refLink');
+  if (ref) { ref.value = refLink(); ref.placeholder = 'Ссылка появится, когда бот будет настроен'; }
+  const bar = $('#friendsBar');
+  if (bar) bar.style.width = `${friends / 5 * 100}%`;
+  const withdraw = $('#withdrawBtn');
+  if (withdraw) withdraw.disabled = state.friends < 5;
+  renderCases();
+  renderTasks();
+  renderWeekly();
+}
+
+/* ---------- Навигация и модалки ---------- */
+function navigate(page) {
+  const target = $(`#page-${page}`);
+  if (!target) return;
+  $$('.page').forEach((p) => p.classList.toggle('active', p === target));
+  $$('.tab').forEach((b) => b.classList.toggle('active', b.dataset.page === page));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function closeModal() {
+  $('#modal')?.classList.remove('show');
+  document.body.classList.remove('locked');
+  timers.forEach(clearTimeout);
+  timers = [];
+  if (aviatorRun) { cancelAnimationFrame(aviatorRun.raf); aviatorRun = null; }
+  settle();
+}
+
+function openModal(html) {
+  closeModal();
+  const sheet = $('#sheet');
+  if (!sheet) return;
+  sheet.innerHTML = html;
+  $('#modal').classList.add('show');
+  document.body.classList.add('locked');
+}
+
+const head = (eyebrow, title) => `<div class="sheet-head"><div><div class="eyebrow">${esc(eyebrow)}</div><h2>${esc(title)}</h2></div><button class="x" data-action="close">✕</button></div>`;
+
+/* ---------- Кейсы ---------- */
+function visualPick(pool) {
+  let roll = Math.random() * pool.reduce((sum, p) => sum + p[1], 0);
+  for (const [id, weight] of pool) { roll -= weight; if (roll < 0) return giftById[id]; }
+  return giftById[pool[pool.length - 1][0]];
+}
+
+function openCasePreview(caseId) {
+  const box = caseById[caseId];
+  if (!box) return;
+  const total = box.pool.reduce((sum, e) => sum + e[1], 0);
+  const drops = box.pool.map(([id, weight]) => {
+    const gift = giftById[id];
+    return gift ? `<div class="case-drop"><img src="${esc(gift.img)}" alt=""><span class="case-drop-name">${esc(gift.name)}</span><b>${(weight / total * 100).toFixed(1)}%</b><small>${fmt(gift.value)} TON</small></div>` : '';
+  }).join('');
+  openModal(`${head('DEMO CASE', box.name)}<p class="muted case-preview-copy">Возможные подарки и шанс выпадения</p><div class="case-drop-list">${drops}</div><button class="btn wide" data-action="case-confirm" data-id="${esc(box.id)}">Открыть кейс · ${fmt(box.price)} TON</button><p class="fine">Шансы показаны для демонстрации. Открытие стоит демо-TON.</p>`);
+}
+
+const betterThan = (gift) => catalog.gifts.filter((g) => g.value > gift.value);
+
+async function openCase(caseId) {
+  const box = caseById[caseId];
+  if (!box) return;
+  const res = await api('/cases/open', { caseId });
+  const prize = giftById[res.item.id];
+  applyUser(res.user);
+  const cells = Array.from({ length: 44 }, (_, i) => (i === 40 ? prize : visualPick(box.pool)));
+  openModal(`${head('DEMO DROP', box.name)}<p class="muted" style="font-size:11px">Лента крутится — предмет определён сервером.</p><div class="reel-wrap"><div class="reel-line"></div><div class="reel" id="caseReel">${cells.map((g) => `<div class="reel-item"><img src="${esc(g.img)}" alt=""><small>${fmt(g.value)}</small></div>`).join('')}</div></div><p class="fine">Открываем кейс…</p>`);
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    const reel = $('#caseReel');
+    if (reel) reel.style.transform = `translate3d(${-(40 * 96 + 44 - reel.parentElement.clientWidth / 2)}px,0,0)`;
+  }));
+  timers.push(setTimeout(() => {
+    const sheet = $('#sheet');
+    if (!sheet) return;
+    const canUpgrade = betterThan(prize).length > 0;
+    sheet.innerHTML = `${head('DEMO DROP', box.name)}<div class="result-card"><img class="result-img" src="${esc(prize.img)}" alt=""><h2>${esc(prize.name)}</h2><span>${fmt(prize.value)} TON</span><p class="muted">Демонстрационный дроп</p><div class="result-actions"><button class="btn soft" data-action="case-again" data-id="${esc(box.id)}">Ещё раз</button><button class="btn" data-go="inventory">В инвентарь</button>${canUpgrade ? `<button class="btn soft wide upgrade-drop-button" data-action="upgrade-drop" data-uid="${esc(res.item.uid)}">Улучшить подарок</button>` : ''}</div></div>`;
+  }, 4300));
+}
+
+async function sellGift(uid) {
+  const res = await api('/inventory/sell', { uid });
+  const gift = giftById[res.sold.id];
+  applyUser(res.user);
+  toast(`${gift.name} продан за ${fmt(gift.value)} демо-TON`);
+}
+
+/* ---------- Upgrade ---------- */
+const upgradeChance = (source, target) => Math.max(1, Math.min(95, Math.floor(source.value / target.value * 90)));
+const itemByUid = (uid) => inventory().find((item) => item.uid === uid);
+
+function openUpgrader(uid = '') {
+  const items = inventory();
+  if (!items.length) return toast('Сначала открой кейс и получи подарок');
+  const selected = itemByUid(uid) || items[0];
+  const targets = betterThan(selected);
+  if (!targets.length) return toast('Для этого подарка нет цели дороже');
+  const target = targets[0];
+  const chance = upgradeChance(selected, target);
+  const sources = items.map((item, i) => `<option value="${esc(item.uid)}" ${item.uid === selected.uid ? 'selected' : ''}>${esc(item.name)} · ${fmt(item.value)} TON${i === 0 ? ' — последний дроп' : ''}</option>`).join('');
+  openModal(`${head('DEMO UPGRADE', 'Апгрейд подарка')}
+    <p class="muted upgrade-note">Выбери свой подарок и цель. При успехе подарок заменится на цель, при проигрыше сгорит.</p>
+    <label class="label" for="upgradeSource">Твой подарок</label><select class="input" id="upgradeSource">${sources}</select>
+    <div class="upgrade-contract"><div class="upgrade-item" id="upgradeSourceCard"><img src="${esc(selected.img)}" alt=""><b>${esc(selected.name)}</b><small>${fmt(selected.value)} TON</small></div><span class="upgrade-arrow">➜</span><div class="upgrade-item" id="upgradeTargetCard"><img src="${esc(target.img)}" alt=""><b>${esc(target.name)}</b><small>${fmt(target.value)} TON</small></div></div>
+    <label class="label" for="upgradeTarget">Целевой подарок</label><select class="input" id="upgradeTarget">${targets.map((g) => `<option value="${esc(g.id)}" ${g.id === target.id ? 'selected' : ''}>${esc(g.name)} · ${fmt(g.value)} TON</option>`).join('')}</select>
+    <div class="upgrade-chance-wrap"><div class="upgrade-dial" id="upgradeDial" style="--chance:${chance}%;--chance-angle:${chance * 3.6}deg"><div class="upgrade-dial-inner"><b id="upgradeChance">${chance}%</b><small>ШАНС УСПЕХА</small></div><span class="upgrade-pointer" id="upgradePointer"></span></div></div>
+    <p class="upgrade-result" id="upgradeResult">Выбери цель и нажми «Улучшить».</p>
+    <button class="btn wide" data-action="upgrade-spin">Улучшить</button><p class="fine">Демо-режим: результат определяет сервер; реальные TON не используются.</p>`);
+}
+
+function updateChanceDisplay(source, target) {
+  if (!source || !target) return;
+  const chance = upgradeChance(source, target);
+  const targetCard = $('#upgradeTargetCard');
+  if (targetCard) targetCard.innerHTML = `<img src="${esc(target.img)}" alt=""><b>${esc(target.name)}</b><small>${fmt(target.value)} TON</small>`;
+  const dial = $('#upgradeDial');
+  if (dial) { dial.style.setProperty('--chance', `${chance}%`); dial.style.setProperty('--chance-angle', `${chance * 3.6}deg`); }
+  const chanceEl = $('#upgradeChance');
+  if (chanceEl) chanceEl.textContent = `${chance}%`;
+  const result = $('#upgradeResult');
+  if (result) { result.textContent = 'Выбери цель и нажми «Улучшить».'; result.className = 'upgrade-result'; }
+}
+
+function refreshUpgradeOptions() {
+  const sourceSelect = $('#upgradeSource');
+  const targetSelect = $('#upgradeTarget');
+  const source = itemByUid(sourceSelect?.value);
+  if (!source || !targetSelect) return;
+  const targets = betterThan(source);
+  const sourceCard = $('#upgradeSourceCard');
+  if (sourceCard) sourceCard.innerHTML = `<img src="${esc(source.img)}" alt=""><b>${esc(source.name)}</b><small>${fmt(source.value)} TON</small>`;
+  if (!targets.length) {
+    targetSelect.innerHTML = '<option value="">Нет подарков дороже</option>';
+    return;
+  }
+  const previous = targetSelect.value;
+  targetSelect.innerHTML = targets.map((g) => `<option value="${esc(g.id)}">${esc(g.name)} · ${fmt(g.value)} TON</option>`).join('');
+  if (targets.some((g) => g.id === previous)) targetSelect.value = previous;
+  updateChanceDisplay(source, giftById[targetSelect.value]);
+}
+
+async function runUpgrade() {
+  const sourceSelect = $('#upgradeSource');
+  const targetSelect = $('#upgradeTarget');
+  const source = itemByUid(sourceSelect?.value);
+  const target = giftById[targetSelect?.value];
+  const button = $('[data-action="upgrade-spin"]');
+  if (!source || !target || target.value <= source.value) return toast('Выбери подарок и цель дороже');
+  if (!button || button.disabled) return;
+  button.disabled = true;
+  sourceSelect.disabled = true;
+  targetSelect.disabled = true;
+
+  let res;
+  try {
+    res = await api('/upgrade', { uid: source.uid, targetId: target.id });
+  } catch (err) {
+    button.disabled = false;
+    sourceSelect.disabled = false;
+    targetSelect.disabled = false;
+    return toast(errMsg(err));
+  }
+  // Результат уже решён сервером; стрелка лишь показывает его на колесе.
+  const chanceAngle = res.chance * 3.6;
+  const finalAngle = res.won ? Math.random() * chanceAngle : chanceAngle + Math.random() * (360 - chanceAngle);
+  const pointer = $('#upgradePointer');
+  const result = $('#upgradeResult');
+  if (pointer) { pointer.style.setProperty('--spin-angle', `${1080 + finalAngle}deg`); pointer.classList.add('spinning'); }
+  if (result) { result.textContent = 'Колесо вращается…'; result.className = 'upgrade-result'; }
+  deferUser(res.user);
+  timers.push(setTimeout(() => {
+    if (result) {
+      result.textContent = res.won ? `Успех! Получен ${target.name} · ${fmt(target.value)} TON` : 'Неудача — подарок потерян в демо-режиме.';
+      result.classList.add(res.won ? 'success' : 'failure');
+    }
+    button.textContent = res.won ? 'Улучшение успешно' : 'Проигрыш';
+    settle();
+    toast(res.won ? 'Апгрейд успешен!' : 'Апгрейд не удался');
+  }, 1950));
+}
+
+/* ---------- Игры ---------- */
+function openGame(type) {
+  const { minBet, maxBet } = catalog.limits;
+  if (type === 'aviator') {
+    openModal(`${head('DEMO GAME', 'Aviator')}<div class="avi-stage"><div class="avi-top"><div><div class="avi-mult" id="aviMult">1.00×</div><div class="avi-payout" id="aviPayout">Выбери ставку и цель</div></div></div><canvas id="aviCanvas"></canvas><div class="avi-overlay" id="aviOverlay"></div></div><label class="label">Ставка (демо-TON)</label><div class="avi-betrow"><button class="stepbtn" data-action="bet-change" data-delta="-1">−</button><input class="input" id="aviBet" type="number" min="${minBet}" max="${maxBet}" value="1"><button class="stepbtn" data-action="bet-change" data-delta="1">+</button></div><label class="label" for="aviTarget">Целевой множитель</label><input class="input" id="aviTarget" type="number" min="1.1" max="80" step="0.1" value="2"><div class="avi-actions"><button class="btn wide" data-action="avi-start">Старт</button></div><p class="fine">Выигрыш начисляется только при достижении цели до краша. Иначе ставка проиграна. Раунд считает сервер, возврат игроку ≈97%. Демо-режим.</p>`);
+    return;
+  }
+  if (type === 'ladder') {
+    const bombsOptions = Array.from({ length: 11 }, (_, i) => `<option value="${i + 1}" ${i === 2 ? 'selected' : ''}>${i + 1}</option>`).join('');
+    openModal(`${head('DEMO GAME', 'Лесенка')}<div class="lad-top"><div class="lad-metric"><small>Этаж</small><b id="ladStep">0/12</b></div><div class="lad-metric"><small>Множитель</small><b id="ladMult">1.00×</b></div><div class="lad-metric"><small>Бомбы</small><b id="ladBombCount">3</b></div></div><label class="label" for="ladBet">Ставка (демо-TON)</label><input class="input" id="ladBet" type="number" min="${minBet}" max="${maxBet}" value="1"><label class="label" for="ladBombs">Количество бомб на этаже</label><select class="input" id="ladBombs">${bombsOptions}</select><div class="lad-controls" id="ladControls"></div><p class="lad-status" id="ladStatus"></p><div class="ladder-board" id="ladderBoard"></div><p class="fine">В каждом этаже выбери безопасную клетку. Бомба означает проигрыш. После безопасного шага множитель растёт, выигрыш можно забрать. Раунд сохраняется на сервере.</p>`);
+    ladderUi = { done: false };
+    renderLadder();
+    return;
+  }
+  if (type === 'arena') {
+    openModal(`${head('DEMO GAME', 'Gift Arena')}<div class="arena-stage"><div class="arena-orb" id="arenaOrb"><img src="gifts/arena.svg" alt=""></div></div><p class="arena-msg" id="arenaMsg">Запусти демонстрационный розыгрыш</p><button class="btn wide" data-action="arena-spin">Запустить розыгрыш</button><p class="fine">Виртуальный розыгрыш без ставок и выплат.</p>`);
+  }
+}
+
+/* Aviator */
+async function startAviator() {
+  if (aviatorRun) return;
+  const bet = Number($('#aviBet')?.value);
+  const target = Number($('#aviTarget')?.value);
+  if (!Number.isFinite(bet) || bet < catalog.limits.minBet || bet > catalog.limits.maxBet) return toast(`Ставка: от ${fmt(catalog.limits.minBet)} до ${fmt(catalog.limits.maxBet)} TON`);
+  if (!Number.isFinite(target) || target < 1.1 || target > 80) return toast('Цель: от 1,1× до 80×');
+  if (bet > state.coins) return toast(ERRORS.not_enough_coins);
+
+  const res = await api('/games/aviator', { bet, target });
+  const overlay = $('#aviOverlay');
+  if (!overlay) { applyUser(res.user); return; }
+  // Сразу показываем списание ставки, выигрыш — после анимации.
+  state = { ...res.user, coins: round2(res.user.coins - res.payout / 100) };
+  renderAll();
+  deferUser(res.user);
+
+  ['#aviBet', '#aviTarget', '[data-action="avi-start"]'].forEach((sel) => { const el = $(sel); if (el) el.disabled = true; });
+  overlay.classList.remove('show');
+  overlay.innerHTML = '';
+  $('#aviPayout').textContent = `Цель: ${res.target.toFixed(2)}× · в полёте…`;
+
+  const stopAt = res.won ? res.target : res.crash;
+  const started = performance.now();
+  const run = { raf: 0 };
+  aviatorRun = run;
+
+  const finish = () => {
+    aviatorRun = null;
+    overlay.classList.add('show');
+    if (res.won) {
+      overlay.innerHTML = `<div class="avi-result green"><b>ЦЕЛЬ ДОСТИГНУТА</b><span>+${fmt(res.payout / 100)} TON</span></div>`;
+      $('#aviPayout').textContent = `Выигрыш: ${fmt(res.payout / 100)} TON`;
+      toast(`+${fmt(res.payout / 100)} демо-TON`);
+    } else {
+      $('#aviMult').textContent = `${res.crash.toFixed(2)}×`;
+      overlay.innerHTML = `<div class="avi-result red"><b>CRASH</b><span>${res.crash.toFixed(2)}×</span></div>`;
+      $('#aviPayout').textContent = 'Краш до цели · ставка проиграна';
+      toast('Раунд завершён · ставка проиграна');
+    }
+    settle();
+    ['#aviBet', '#aviTarget', '[data-action="avi-start"]'].forEach((sel) => { const el = $(sel); if (el) el.disabled = false; });
+  };
+
+  const frame = (now) => {
+    const elapsed = now - started;
+    const mult = Math.exp(elapsed * 0.00013);
+    const canvas = $('#aviCanvas');
+    if (!canvas) { aviatorRun = null; return; }
+    $('#aviMult').textContent = `${Math.min(mult, stopAt).toFixed(2)}×`;
+    const ctx = canvas.getContext('2d');
+    const dpr = devicePixelRatio || 1;
+    canvas.width = canvas.clientWidth * dpr;
+    canvas.height = canvas.clientHeight * dpr;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.strokeStyle = '#ff6b5c';
+    ctx.lineWidth = 4 * dpr;
+    ctx.beginPath();
+    ctx.moveTo(20 * dpr, canvas.height - 20 * dpr);
+    ctx.lineTo(canvas.width * Math.min(0.9, 0.15 + (mult - 1) * 0.12), canvas.height * Math.max(0.15, 0.85 - (mult - 1) * 0.12));
+    ctx.stroke();
+    if (mult >= stopAt && elapsed > 500) return finish();
+    run.raf = requestAnimationFrame(frame);
+  };
+  run.raf = requestAnimationFrame(frame);
+}
+
+/* Лесенка */
+function renderLadder() {
+  const active = state.ladder;
+  const cur = active || (ladderUi.done ? ladderUi : null);
+  const board = $('#ladderBoard');
+  const set = (sel, text) => { const el = $(sel); if (el) el.textContent = text; };
+  const step = cur ? cur.step : 0;
+  set('#ladStep', `${step}/12`);
+  set('#ladMult', `${(cur ? cur.mult : 1).toFixed(2)}×`);
+  set('#ladBombCount', String(cur ? cur.bombs : ($('#ladBombs')?.value || 3)));
+  set('#ladStatus', !cur ? 'Выбери количество бомб и начни раунд.' : cur.done ? cur.text : `Этаж ${step + 1} · выбери безопасную клетку`);
+
+  ['#ladBet', '#ladBombs'].forEach((sel) => { const el = $(sel); if (el) el.disabled = Boolean(active); });
+  if (active && $('#ladBombs')) $('#ladBombs').value = String(active.bombs);
+
+  const controls = $('#ladControls');
+  if (controls) {
+    controls.innerHTML = !cur ? '<button class="btn wide" data-action="lad-start">Начать раунд</button>'
+      : cur.done ? '<button class="btn wide" data-action="lad-start">Начать новый раунд</button>'
+        : step ? `<button class="btn soft wide" data-action="lad-cash">Забрать ${fmt(Math.floor(cur.bet * cur.mult * 100) / 100)} TON</button>`
+          : '<div class="lad-prompt">Выбери одну клетку на первом этаже</div>';
+  }
+  if (!board) return;
+  if (!cur) { board.innerHTML = ''; return; }
+  const bombCells = cur.bombCells || [];
+  board.innerHTML = Array.from({ length: 12 }, (_, f) => {
+    const current = f === step && !cur.done;
+    const past = f < step && !cur.done;
+    const cells = Array.from({ length: 12 }, (__, c) => {
+      const safe = cur.safeCells.some(([rf, rc]) => rf === f && rc === c);
+      const hit = bombCells.some(([rf, rc]) => rf === f && rc === c);
+      return `<button class="ladder-spot ${safe ? 'safe' : ''} ${hit ? 'hit' : ''}" data-action="ladder-pick" data-cell="${c}" ${current ? '' : 'disabled'}>${hit ? '💣' : safe ? '✓' : c + 1}</button>`;
+    }).join('');
+    return `<div class="ladder-floor ${current ? 'current' : ''} ${past ? 'passed' : ''}"><span class="ladder-floor-label">${f + 1}</span><div class="ladder-spots">${cells}</div></div>`;
+  }).join('');
+}
+
+async function ladderStart() {
+  const bet = Number($('#ladBet')?.value);
+  const bombs = Number($('#ladBombs')?.value);
+  if (!Number.isFinite(bet) || bet < catalog.limits.minBet || bet > catalog.limits.maxBet) return toast(`Ставка: от ${fmt(catalog.limits.minBet)} до ${fmt(catalog.limits.maxBet)} TON`);
+  if (bet > state.coins) return toast(ERRORS.not_enough_coins);
+  const res = await api('/games/ladder/start', { bet, bombs });
+  ladderUi = { done: false };
+  applyUser(res.user);
+  renderLadder();
+}
+
+async function ladderPick(cell) {
+  const prev = state.ladder;
+  if (!prev) return;
+  const res = await api('/games/ladder/pick', { cell });
+  if (res.result === 'safe') {
+    applyUser(res.user);
+    renderLadder();
+    toast(`Безопасно! Множитель ${res.ladder.mult.toFixed(2)}×`);
+    return;
+  }
+  if (res.result === 'bomb') {
+    ladderUi = { done: true, bet: prev.bet, bombs: prev.bombs, step: res.floor, mult: prev.mult, safeCells: prev.safeCells, bombCells: [[res.floor, res.cell]], text: `Бомба на ${res.floor + 1} этаже. Ставка проиграна.` };
+    applyUser(res.user);
+    renderLadder();
+    toast('Бомба! Раунд проигран');
+    return;
+  }
+  ladderUi = { done: true, bet: prev.bet, bombs: prev.bombs, step: 12, mult: res.mult, safeCells: res.safeCells, bombCells: [], text: `Все 12 этажей пройдены! Выигрыш: ${fmt(res.payout)} TON` };
+  applyUser(res.user);
+  renderLadder();
+  toast(`+${fmt(res.payout)} демо-TON`);
+}
+
+async function ladderCash() {
+  const prev = state.ladder;
+  if (!prev) return;
+  const res = await api('/games/ladder/cash', {});
+  ladderUi = { done: true, bet: prev.bet, bombs: prev.bombs, step: prev.step, mult: res.mult, safeCells: prev.safeCells, bombCells: [], text: `Забрано: ${fmt(res.payout)} TON` };
+  applyUser(res.user);
+  renderLadder();
+  toast(`Забрано +${fmt(res.payout)} демо-TON`);
+}
+
+/* Gift Arena */
+async function spinArena() {
+  const msg = $('#arenaMsg');
+  const orb = $('#arenaOrb');
+  const res = await api('/games/arena', {});
+  if (msg) msg.textContent = 'Розыгрыш идёт…';
+  orb?.classList.add('spin');
+  deferUser(res.user);
+  timers.push(setTimeout(() => {
+    if (msg) msg.textContent = res.won ? 'Ты выиграл демо-розыгрыш!' : 'Победил демо-игрок';
+    orb?.classList.remove('spin');
+    settle();
+    toast('Розыгрыш завершён');
+  }, 1200));
+}
+
+/* ---------- Награды, задания, промокоды ---------- */
+async function claimWeekly() {
+  const res = await api('/weekly/claim', {});
+  applyUser(res.user);
+  const gift = res.item ? giftById[res.item.id] : null;
+  toast(`Серия ${res.streak}! +${fmt(res.coins)} TON${gift ? ` и ${gift.name}` : ''}`);
+}
+
+async function claimTask(id) {
+  const res = await api('/tasks/claim', { id });
+  applyUser(res.user);
+  toast(`Награда получена: +${fmt(res.reward)} TON`);
+}
+
+async function redeemPromo() {
+  const input = $('#promoInput');
+  const code = (input?.value || '').trim();
+  if (!code) return toast('Введи промокод');
+  const res = await api('/promo/redeem', { code });
+  if (input) input.value = '';
+  applyUser(res.user);
+  const gift = res.item ? giftById[res.item.id] : null;
+  const parts = [];
+  if (res.coins > 0) parts.push(`+${fmt(res.coins)} TON`);
+  if (gift) parts.push(gift.name);
+  toast(`Промокод активирован: ${parts.join(' и ')}`);
+}
+
+/* ---------- События ---------- */
+document.addEventListener('click', (event) => {
+  const target = event.target.closest('button');
+  if (!target) return;
+  if (target.dataset.page) return navigate(target.dataset.page);
+  if (target.dataset.go) { closeModal(); return navigate(target.dataset.go); }
+  const id = target.dataset.id;
+  switch (target.dataset.action) {
+    case 'open-aviator': openGame('aviator'); break;
+    case 'open-ladder': openGame('ladder'); break;
+    case 'open-arena': openGame('arena'); break;
+    case 'open-upgrade': openUpgrader(); break;
+    case 'upgrade-drop': openUpgrader(target.dataset.uid); break;
+    case 'close': closeModal(); break;
+    case 'case': case 'case-again': openCasePreview(id); break;
+    case 'case-confirm': guard(() => openCase(id)); break;
+    case 'sell-gift': guard(() => sellGift(target.dataset.uid)); break;
+    case 'upgrade-spin': guard(runUpgrade); break;
+    case 'bet-change': {
+      const input = $('#aviBet');
+      if (input) input.value = Math.max(catalog.limits.minBet, (Number(input.value) || 1) + (Number(target.dataset.delta) || 0));
+      break;
+    }
+    case 'avi-start': guard(startAviator); break;
+    case 'lad-start': guard(ladderStart); break;
+    case 'lad-cash': guard(ladderCash); break;
+    case 'ladder-pick': guard(() => ladderPick(Number(target.dataset.cell))); break;
+    case 'arena-spin': guard(spinArena); break;
+    case 'weekly-claim': guard(claimWeekly); break;
+    case 'claim': guard(() => claimTask(target.dataset.task)); break;
+    case 'promo-redeem': guard(redeemPromo); break;
+    case 'open-channel':
+      if (tg && tg.openTelegramLink) tg.openTelegramLink(catalog.config.channelUrl);
+      else window.open(catalog.config.channelUrl, '_blank', 'noopener');
+      break;
+    case 'copy-ref': {
+      const link = refLink();
+      if (!link) return toast('Реферальная ссылка пока недоступна');
+      if (navigator.clipboard) navigator.clipboard.writeText(link).then(() => toast('Ссылка скопирована')).catch(() => toast('Скопируй ссылку вручную'));
+      else toast('Скопируй ссылку вручную');
+      break;
+    }
+    case 'withdraw': toast(state.friends >= 5 ? 'Демо-вывод: реальные выплаты не подключены' : `Нужно ещё ${5 - state.friends} друзей`); break;
+    default: break;
+  }
+});
+
+document.addEventListener('change', (event) => {
+  if (event.target.matches('#upgradeSource')) refreshUpgradeOptions();
+  if (event.target.matches('#upgradeTarget')) updateChanceDisplay(itemByUid($('#upgradeSource')?.value), giftById[event.target.value]);
+});
+
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') closeModal();
+  if (event.key === 'Enter' && event.target.id === 'promoInput') guard(redeemPromo);
+});
+
+/* ---------- Запуск ---------- */
+async function init() {
+  try {
+    if (tg) {
+      tg.ready();
+      if (tg.expand) tg.expand();
+      try { tg.setHeaderColor('#07050d'); tg.setBackgroundColor('#07050d'); } catch { /* старые клиенты */ }
+    }
+    catalog = await request('/catalog', undefined, false);
+    giftById = Object.fromEntries(catalog.gifts.map((g) => [g.id, g]));
+    caseById = Object.fromEntries(catalog.cases.map((c) => [c.id, c]));
+    applyUser(await authenticate());
+    setInterval(() => { if (state) renderWeekly(); }, 30000);
+    setTimeout(() => $('#boot')?.classList.add('done'), 400);
+  } catch (err) {
+    fatal(errMsg(err));
+  }
+}
+
+init();

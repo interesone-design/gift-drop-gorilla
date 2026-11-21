@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="game-fixes.css?v=20261112-fix3">
   <link rel="stylesheet" href="upgrader.css?v=20261113-1">
+  <link rel="stylesheet" href="rewards.css?v=20261121-1">
 </head>
 <body>
   <div class="boot" id="boot">
@@ -82,10 +83,11 @@
     </section>
 
     <section class="page" id="page-earn">
-      <div class="page-head"><div><h2>Заработок</h2><p class="muted">Демо-задания и пополнение</p></div></div>
-      <div class="card topup-card"><div class="topup-head"><div><h3>Демо-пополнение</h3><p class="muted">Добавляет виртуальные TON для теста</p></div><div class="topup-balance"><small>Баланс</small><b id="topupBalance">0</b></div></div><div class="topup-grid"><button data-action="topup-add" data-amount="10">+10<small>ДЕМО</small></button><button data-action="topup-add" data-amount="25">+25<small>ДЕМО</small></button><button data-action="topup-add" data-amount="50">+50<small>ДЕМО</small></button></div><p class="fine">Реальных платежей нет. Кнопки ниже добавляют виртуальные TON для теста.</p></div>
+      <div class="page-head"><div><h2>Заработок</h2><p class="muted">Награды, задания и промокоды</p></div></div>
+      <div class="card weekly-card" id="weeklyCard"></div>
+      <div class="card promo-card"><h3>Промокод</h3><p class="muted">Есть промокод? Введи его и получи награду</p><div class="ref-box"><input class="input" id="promoInput" maxlength="32" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="PROMO-CODE"><button class="btn small" data-action="promo-redeem">Активировать</button></div></div>
       <div class="card"><h3>Задания</h3><div id="taskList"></div></div>
-      <div class="card"><div class="ref-head"><div><h3>Приглашай друзей</h3><p class="muted">+1 TON за друга · вывод откроется на 5 друзьях</p></div><button class="btn soft small" data-action="add-friend">+ Тест-друг</button></div><div class="ref-box"><input class="input" id="refLink" readonly value="https://t.me/your_bot?start=GDG-XXXX"><button class="btn small" data-action="copy-ref">Копировать</button></div><div class="friends-bar"><span id="friendsBar" style="width:0%"></span></div><p class="muted" id="friendsText">Друзей: 0/5</p></div>
+      <div class="card"><div class="ref-head"><div><h3>Приглашай друзей</h3><p class="muted">+1 TON за друга · вывод откроется на 5 друзьях</p></div></div><div class="ref-box"><input class="input" id="refLink" readonly value=""><button class="btn small" data-action="copy-ref">Копировать</button></div><div class="friends-bar"><span id="friendsBar" style="width:0%"></span></div><p class="muted" id="friendsText">Друзей: 0/5</p></div>
       <div class="card"><h3>Вывод</h3><p class="muted">Вывод открывается после 5 друзей. В демо кнопка просто показывает статус.</p><button class="btn soft wide" id="withdrawBtn" data-action="withdraw">Вывести TON</button></div>
     </section>
 
@@ -97,7 +99,7 @@
   <div class="toast" id="toast"></div>
   <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 
-  <script src="app.js?v=20261113-upgrade1"></script>
-  <script src="upgrader.js?v=20261113-1"></script>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="app.js?v=20261121-1"></script>
 </body>
 </html>
