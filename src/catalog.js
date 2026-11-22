@@ -1,7 +1,21 @@
 'use strict';
 
+const fs = require('fs');
+const path = require('path');
+
+// Картинка подарка: сервер сам берёт первый найденный файл gifts/<id>.webp|png|jpg|svg.
+// Чтобы заменить иллюстрацию, достаточно положить файл с id подарка в public/gifts/.
+const GIFTS_DIR = path.join(__dirname, '..', 'public', 'gifts');
+const IMAGE_EXT = ['webp', 'png', 'jpg', 'svg'];
+function resolveImage(id) {
+  for (const ext of IMAGE_EXT) {
+    if (fs.existsSync(path.join(GIFTS_DIR, `${id}.${ext}`))) return `gifts/${id}.${ext}`;
+  }
+  return `gifts/${id}.svg`;
+}
+
 // Единый каталог: сервер считает по нему, клиент получает его через /api/catalog.
-const gifts = [
+const baseGifts = [
   { id: 'clover', name: 'Lucky Clover', value: 0.8, rarity: 'Common', img: 'gifts/clover.svg' },
   { id: 'balloon', name: 'Balloon', value: 1.2, rarity: 'Common', img: 'gifts/balloon.svg' },
   { id: 'teddy', name: 'Teddy Bear', value: 1.8, rarity: 'Common', img: 'gifts/teddy.svg' },
@@ -16,6 +30,8 @@ const gifts = [
   { id: 'cosmos', name: 'Cosmos', value: 150, rarity: 'Ultra', img: 'gifts/cosmos.svg' },
   { id: 'gorilla', name: 'Golden Gorilla', value: 250, rarity: 'Ultra', img: 'gifts/gorilla.svg' }
 ];
+
+const gifts = baseGifts.map((g) => ({ ...g, img: resolveImage(g.id) }));
 
 const cases = [
   { id: 'starter', name: 'Starter Drop', price: 1.6, art: 'gift', desc: 'Первый шаг в коллекцию', pool: [['clover', 40], ['balloon', 28], ['teddy', 18], ['gift', 10], ['diamond', 4]] },

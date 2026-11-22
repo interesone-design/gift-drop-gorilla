@@ -29,9 +29,13 @@ test.before(async () => {
   throw new Error('сервер не запустился');
 });
 
-test.after(() => {
-  server.kill();
-  fs.rmSync(dataDir, { recursive: true, force: true });
+test.after(async () => {
+  // Ждём, пока сервер доснимет db.json при остановке, и только потом чистим папку.
+  await new Promise((resolve) => {
+    server.once('exit', resolve);
+    server.kill();
+  });
+  fs.rmSync(dataDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
 });
 
 async function call(method, url, { token, body, cookie, admin } = {}) {

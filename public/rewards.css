@@ -18,3 +18,17 @@
 .reel-wrap{position:relative}
 .reel-line{position:absolute;z-index:5;left:50%;top:0;bottom:0;width:2px;transform:translateX(-50%);background:linear-gradient(180deg,#fff3a6,#ffd83d 50%,#ffb52e);box-shadow:0 0 9px #ffd83d;pointer-events:none}
 .upgrade-pointer::after{display:none!important}
+
+/* Полировка */
+.pages{padding-top:18px}
+.result-actions .upgrade-drop-button{grid-column:1/-1;margin-top:0}
+.gift-sell-button{width:100%;padding:7px 4px;font-size:10px;white-space:nowrap}
+.gift{transition:transform .18s ease,border-color .18s ease}
+@media (hover:hover){.gift:hover,.case:hover{transform:translateY(-2px)}}
+.case{transition:transform .18s ease}
+.gift .rarity.r-rare{box-shadow:0 0 10px #4cc2ff33}
+.gift .rarity.r-epic{box-shadow:0 0 10px #b65cff44}
+.gift .rarity.r-mythic{box-shadow:0 0 12px #ed58f555}
+.gift .rarity.r-ultra{box-shadow:0 0 14px #ffd66e66}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+.avi-actions{display:block}.avi-actions .btn{width:100%}

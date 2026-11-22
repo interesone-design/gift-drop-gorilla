@@ -45,7 +45,7 @@ app.post(WEBHOOK_PATH, express.json({ limit: '256kb' }), (req, res, next) => {
 app.use(express.json({ limit: '16kb' }));
 
 app.get('/api/status', (_req, res) => {
-  res.json({ ok: true, app: 'Gift Drop Gorilla', mode: 'demo', version: '5.0.0' });
+  res.json({ ok: true, app: 'Gift Drop Gorilla', mode: 'virtual', version: '5.0.0' });
 });
 
 app.use('/api', createApi({ getBot: () => bot, config }));
@@ -101,7 +101,7 @@ function createBot() {
     }
     const keyboard = new InlineKeyboard().webApp('🎁 Открыть Gift Drop Gorilla', url);
     await ctx.reply(
-      'Добро пожаловать в Gift Drop Gorilla! Это демо-приложение с виртуальными монетами — без реальных ставок и выплат.',
+      'Добро пожаловать в Gift Drop Gorilla! Игровая валюта здесь виртуальная: без платежей и вывода.',
       { reply_markup: keyboard }
     );
   });

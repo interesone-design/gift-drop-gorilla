@@ -41,7 +41,7 @@ const ERRORS = {
   bad_init_data: 'Не удалось проверить Telegram-сессию. Перезапусти приложение',
   telegram_not_configured: 'Бот на сервере не настроен',
   banned: 'Аккаунт заблокирован',
-  not_enough_coins: 'Недостаточно демо-TON',
+  not_enough_coins: 'Недостаточно TON',
   bad_bet: 'Некорректная ставка',
   bad_target: 'Некорректная цель',
   bad_bombs: 'Некорректное число бомб',
@@ -160,11 +160,11 @@ function itemCard(g, { from = '', uid = '', actions = false } = {}) {
 function renderCases() {
   const grid = $('#caseGrid');
   if (grid) {
-    grid.innerHTML = catalog.cases.map((c) => `<article class="case"><div class="case-top"><span class="rarity">DEMO</span><span>${fmt(c.price)} TON</span></div><div class="case-art"><img src="gifts/${esc(c.art)}.svg" alt=""></div><h3>${esc(c.name)}</h3><p>${esc(c.desc)}</p><button class="btn wide" data-action="case" data-id="${esc(c.id)}">Открыть · ${fmt(c.price)} TON</button></article>`).join('');
+    grid.innerHTML = catalog.cases.map((c) => `<article class="case"><div class="case-top"><span class="rarity">CASE</span><span>${fmt(c.price)} TON</span></div><div class="case-art"><img src="${esc((giftById[c.art] || {}).img || 'gifts/gift.svg')}" alt=""></div><h3>${esc(c.name)}</h3><p>${esc(c.desc)}</p><button class="btn wide" data-action="case" data-id="${esc(c.id)}">Открыть · ${fmt(c.price)} TON</button></article>`).join('');
   }
   const home = $('#homeCases');
   if (home) {
-    home.innerHTML = catalog.cases.slice(0, 3).map((c) => `<article class="case"><div class="case-art"><img src="gifts/${esc(c.art)}.svg" alt=""></div><h3>${esc(c.name)}</h3><button class="btn wide" data-action="case" data-id="${esc(c.id)}">Открыть · ${fmt(c.price)}</button></article>`).join('');
+    home.innerHTML = catalog.cases.slice(0, 3).map((c) => `<article class="case"><div class="case-art"><img src="${esc((giftById[c.art] || {}).img || 'gifts/gift.svg')}" alt=""></div><h3>${esc(c.name)}</h3><button class="btn wide" data-action="case" data-id="${esc(c.id)}">Открыть · ${fmt(c.price)}</button></article>`).join('');
   }
 }
 
@@ -214,11 +214,10 @@ function renderAll() {
   if (!state) return;
   const set = (sel, text) => { const el = $(sel); if (el) el.textContent = text; };
   const items = inventory();
-  const friends = Math.min(5, state.friends);
-  set('#balance', fmt(state.coins));
+    set('#balance', fmt(state.coins));
   set('#statGifts', items.length);
   set('#statGames', state.stats.games);
-  set('#statFriends', `${friends}/5`);
+  set('#statFriends', state.friends);
   set('#inventoryValue', `${fmt(items.reduce((sum, g) => sum + g.value, 0))} TON`);
   set('#friendsText', `Друзей: ${state.friends}`);
   const catalogEl = $('#giftCatalog');
@@ -228,9 +227,7 @@ function renderAll() {
   const ref = $('#refLink');
   if (ref) { ref.value = refLink(); ref.placeholder = 'Ссылка появится, когда бот будет настроен'; }
   const bar = $('#friendsBar');
-  if (bar) bar.style.width = `${friends / 5 * 100}%`;
-  const withdraw = $('#withdrawBtn');
-  if (withdraw) withdraw.disabled = state.friends < 5;
+  if (bar) bar.style.width = `${Math.min(100, state.friends * 10)}%`;
   renderCases();
   renderTasks();
   renderWeekly();
@@ -280,7 +277,7 @@ function openCasePreview(caseId) {
     const gift = giftById[id];
     return gift ? `<div class="case-drop"><img src="${esc(gift.img)}" alt=""><span class="case-drop-name">${esc(gift.name)}</span><b>${(weight / total * 100).toFixed(1)}%</b><small>${fmt(gift.value)} TON</small></div>` : '';
   }).join('');
-  openModal(`${head('DEMO CASE', box.name)}<p class="muted case-preview-copy">Возможные подарки и шанс выпадения</p><div class="case-drop-list">${drops}</div><button class="btn wide" data-action="case-confirm" data-id="${esc(box.id)}">Открыть кейс · ${fmt(box.price)} TON</button><p class="fine">Шансы показаны для демонстрации. Открытие стоит демо-TON.</p>`);
+  openModal(`${head('CASE', box.name)}<p class="muted case-preview-copy">Возможные подарки и шанс выпадения</p><div class="case-drop-list">${drops}</div><button class="btn wide" data-action="case-confirm" data-id="${esc(box.id)}">Открыть кейс · ${fmt(box.price)} TON</button><p class="fine">Шансы выпадения указаны выше. Открытие стоит виртуальных TON.</p>`);
 }
 
 const betterThan = (gift) => catalog.gifts.filter((g) => g.value > gift.value);
@@ -292,7 +289,7 @@ async function openCase(caseId) {
   const prize = giftById[res.item.id];
   applyUser(res.user);
   const cells = Array.from({ length: 44 }, (_, i) => (i === 40 ? prize : visualPick(box.pool)));
-  openModal(`${head('DEMO DROP', box.name)}<p class="muted" style="font-size:11px">Лента крутится — предмет определён сервером.</p><div class="reel-wrap"><div class="reel-line"></div><div class="reel" id="caseReel">${cells.map((g) => `<div class="reel-item"><img src="${esc(g.img)}" alt=""><small>${fmt(g.value)}</small></div>`).join('')}</div></div><p class="fine">Открываем кейс…</p>`);
+  openModal(`${head('DROP', box.name)}<p class="muted" style="font-size:11px">Лента крутится — предмет определён сервером.</p><div class="reel-wrap"><div class="reel-line"></div><div class="reel" id="caseReel">${cells.map((g) => `<div class="reel-item"><img src="${esc(g.img)}" alt=""><small>${fmt(g.value)}</small></div>`).join('')}</div></div><p class="fine">Открываем кейс…</p>`);
   requestAnimationFrame(() => requestAnimationFrame(() => {
     const reel = $('#caseReel');
     if (reel) reel.style.transform = `translate3d(${-(40 * 96 + 44 - reel.parentElement.clientWidth / 2)}px,0,0)`;
@@ -301,7 +298,7 @@ async function openCase(caseId) {
     const sheet = $('#sheet');
     if (!sheet) return;
     const canUpgrade = betterThan(prize).length > 0;
-    sheet.innerHTML = `${head('DEMO DROP', box.name)}<div class="result-card"><img class="result-img" src="${esc(prize.img)}" alt=""><h2>${esc(prize.name)}</h2><span>${fmt(prize.value)} TON</span><p class="muted">Демонстрационный дроп</p><div class="result-actions"><button class="btn soft" data-action="case-again" data-id="${esc(box.id)}">Ещё раз</button><button class="btn" data-go="inventory">В инвентарь</button>${canUpgrade ? `<button class="btn soft wide upgrade-drop-button" data-action="upgrade-drop" data-uid="${esc(res.item.uid)}">Улучшить подарок</button>` : ''}</div></div>`;
+    sheet.innerHTML = `${head('DROP', box.name)}<div class="result-card"><img class="result-img" src="${esc(prize.img)}" alt=""><h2>${esc(prize.name)}</h2><span>${fmt(prize.value)} TON</span><p class="muted">Выпало из кейса</p><div class="result-actions"><button class="btn soft" data-action="case-again" data-id="${esc(box.id)}">Ещё раз</button><button class="btn" data-go="inventory">В инвентарь</button>${canUpgrade ? `<button class="btn soft wide upgrade-drop-button" data-action="upgrade-drop" data-uid="${esc(res.item.uid)}">Улучшить подарок</button>` : ''}</div></div>`;
   }, 4300));
 }
 
@@ -309,7 +306,7 @@ async function sellGift(uid) {
   const res = await api('/inventory/sell', { uid });
   const gift = giftById[res.sold.id];
   applyUser(res.user);
-  toast(`${gift.name} продан за ${fmt(gift.value)} демо-TON`);
+  toast(`${gift.name} продан за ${fmt(gift.value)} TON`);
 }
 
 /* ---------- Upgrade ---------- */
@@ -325,14 +322,14 @@ function openUpgrader(uid = '') {
   const target = targets[0];
   const chance = upgradeChance(selected, target);
   const sources = items.map((item, i) => `<option value="${esc(item.uid)}" ${item.uid === selected.uid ? 'selected' : ''}>${esc(item.name)} · ${fmt(item.value)} TON${i === 0 ? ' — последний дроп' : ''}</option>`).join('');
-  openModal(`${head('DEMO UPGRADE', 'Апгрейд подарка')}
+  openModal(`${head('UPGRADE', 'Апгрейд подарка')}
     <p class="muted upgrade-note">Выбери свой подарок и цель. При успехе подарок заменится на цель, при проигрыше сгорит.</p>
     <label class="label" for="upgradeSource">Твой подарок</label><select class="input" id="upgradeSource">${sources}</select>
     <div class="upgrade-contract"><div class="upgrade-item" id="upgradeSourceCard"><img src="${esc(selected.img)}" alt=""><b>${esc(selected.name)}</b><small>${fmt(selected.value)} TON</small></div><span class="upgrade-arrow">➜</span><div class="upgrade-item" id="upgradeTargetCard"><img src="${esc(target.img)}" alt=""><b>${esc(target.name)}</b><small>${fmt(target.value)} TON</small></div></div>
     <label class="label" for="upgradeTarget">Целевой подарок</label><select class="input" id="upgradeTarget">${targets.map((g) => `<option value="${esc(g.id)}" ${g.id === target.id ? 'selected' : ''}>${esc(g.name)} · ${fmt(g.value)} TON</option>`).join('')}</select>
     <div class="upgrade-chance-wrap"><div class="upgrade-dial" id="upgradeDial" style="--chance:${chance}%;--chance-angle:${chance * 3.6}deg"><div class="upgrade-dial-inner"><b id="upgradeChance">${chance}%</b><small>ШАНС УСПЕХА</small></div><span class="upgrade-pointer" id="upgradePointer"></span></div></div>
     <p class="upgrade-result" id="upgradeResult">Выбери цель и нажми «Улучшить».</p>
-    <button class="btn wide" data-action="upgrade-spin">Улучшить</button><p class="fine">Демо-режим: результат определяет сервер; реальные TON не используются.</p>`);
+    <button class="btn wide" data-action="upgrade-spin">Улучшить</button><p class="fine">Результат определяет сервер. Валюта виртуальная.</p>`);
 }
 
 function updateChanceDisplay(source, target) {
@@ -397,7 +394,7 @@ async function runUpgrade() {
   deferUser(res.user);
   timers.push(setTimeout(() => {
     if (result) {
-      result.textContent = res.won ? `Успех! Получен ${target.name} · ${fmt(target.value)} TON` : 'Неудача — подарок потерян в демо-режиме.';
+      result.textContent = res.won ? `Успех! Получен ${target.name} · ${fmt(target.value)} TON` : 'Неудача — подарок потерян.';
       result.classList.add(res.won ? 'success' : 'failure');
     }
     button.textContent = res.won ? 'Улучшение успешно' : 'Проигрыш';
@@ -410,18 +407,18 @@ async function runUpgrade() {
 function openGame(type) {
   const { minBet, maxBet } = catalog.limits;
   if (type === 'aviator') {
-    openModal(`${head('DEMO GAME', 'Aviator')}<div class="avi-stage"><div class="avi-top"><div><div class="avi-mult" id="aviMult">1.00×</div><div class="avi-payout" id="aviPayout">Выбери ставку и цель</div></div></div><canvas id="aviCanvas"></canvas><div class="avi-overlay" id="aviOverlay"></div></div><label class="label">Ставка (демо-TON)</label><div class="avi-betrow"><button class="stepbtn" data-action="bet-change" data-delta="-1">−</button><input class="input" id="aviBet" type="number" min="${minBet}" max="${maxBet}" value="1"><button class="stepbtn" data-action="bet-change" data-delta="1">+</button></div><label class="label" for="aviTarget">Целевой множитель</label><input class="input" id="aviTarget" type="number" min="1.1" max="80" step="0.1" value="2"><div class="avi-actions"><button class="btn wide" data-action="avi-start">Старт</button></div><p class="fine">Выигрыш начисляется только при достижении цели до краша. Иначе ставка проиграна. Раунд считает сервер, возврат игроку ≈97%. Демо-режим.</p>`);
+    openModal(`${head('GAME', 'Aviator')}<div class="avi-stage"><div class="avi-top"><div><div class="avi-mult" id="aviMult">1.00×</div><div class="avi-payout" id="aviPayout">Выбери ставку и цель</div></div></div><canvas id="aviCanvas"></canvas><div class="avi-overlay" id="aviOverlay"></div></div><label class="label">Ставка (TON)</label><div class="avi-betrow"><button class="stepbtn" data-action="bet-change" data-delta="-1">−</button><input class="input" id="aviBet" type="number" min="${minBet}" max="${maxBet}" value="1"><button class="stepbtn" data-action="bet-change" data-delta="1">+</button></div><label class="label" for="aviTarget">Целевой множитель</label><input class="input" id="aviTarget" type="number" min="1.1" max="80" step="0.1" value="2"><div class="avi-actions"><button class="btn wide" data-action="avi-start">Старт</button></div><p class="fine">Выигрыш начисляется только при достижении цели до краша. Иначе ставка проиграна. Раунд считает сервер, возврат игроку ≈97%.</p>`);
     return;
   }
   if (type === 'ladder') {
     const bombsOptions = Array.from({ length: 11 }, (_, i) => `<option value="${i + 1}" ${i === 2 ? 'selected' : ''}>${i + 1}</option>`).join('');
-    openModal(`${head('DEMO GAME', 'Лесенка')}<div class="lad-top"><div class="lad-metric"><small>Этаж</small><b id="ladStep">0/12</b></div><div class="lad-metric"><small>Множитель</small><b id="ladMult">1.00×</b></div><div class="lad-metric"><small>Бомбы</small><b id="ladBombCount">3</b></div></div><label class="label" for="ladBet">Ставка (демо-TON)</label><input class="input" id="ladBet" type="number" min="${minBet}" max="${maxBet}" value="1"><label class="label" for="ladBombs">Количество бомб на этаже</label><select class="input" id="ladBombs">${bombsOptions}</select><div class="lad-controls" id="ladControls"></div><p class="lad-status" id="ladStatus"></p><div class="ladder-board" id="ladderBoard"></div><p class="fine">В каждом этаже выбери безопасную клетку. Бомба означает проигрыш. После безопасного шага множитель растёт, выигрыш можно забрать. Раунд сохраняется на сервере.</p>`);
+    openModal(`${head('GAME', 'Лесенка')}<div class="lad-top"><div class="lad-metric"><small>Этаж</small><b id="ladStep">0/12</b></div><div class="lad-metric"><small>Множитель</small><b id="ladMult">1.00×</b></div><div class="lad-metric"><small>Бомбы</small><b id="ladBombCount">3</b></div></div><label class="label" for="ladBet">Ставка (TON)</label><input class="input" id="ladBet" type="number" min="${minBet}" max="${maxBet}" value="1"><label class="label" for="ladBombs">Количество бомб на этаже</label><select class="input" id="ladBombs">${bombsOptions}</select><div class="lad-controls" id="ladControls"></div><p class="lad-status" id="ladStatus"></p><div class="ladder-board" id="ladderBoard"></div><p class="fine">В каждом этаже выбери безопасную клетку. Бомба означает проигрыш. После безопасного шага множитель растёт, выигрыш можно забрать. Раунд сохраняется на сервере.</p>`);
     ladderUi = { done: false };
     renderLadder();
     return;
   }
   if (type === 'arena') {
-    openModal(`${head('DEMO GAME', 'Gift Arena')}<div class="arena-stage"><div class="arena-orb" id="arenaOrb"><img src="gifts/arena.svg" alt=""></div></div><p class="arena-msg" id="arenaMsg">Запусти демонстрационный розыгрыш</p><button class="btn wide" data-action="arena-spin">Запустить розыгрыш</button><p class="fine">Виртуальный розыгрыш без ставок и выплат.</p>`);
+    openModal(`${head('GAME', 'Gift Arena')}<div class="arena-stage"><div class="arena-orb" id="arenaOrb"><img src="gifts/arena.svg" alt=""></div></div><p class="arena-msg" id="arenaMsg">Запусти розыгрыш</p><button class="btn wide" data-action="arena-spin">Запустить розыгрыш</button><p class="fine">Розыгрыш без ставок.</p>`);
   }
 }
 
@@ -458,7 +455,7 @@ async function startAviator() {
     if (res.won) {
       overlay.innerHTML = `<div class="avi-result green"><b>ЦЕЛЬ ДОСТИГНУТА</b><span>+${fmt(res.payout / 100)} TON</span></div>`;
       $('#aviPayout').textContent = `Выигрыш: ${fmt(res.payout / 100)} TON`;
-      toast(`+${fmt(res.payout / 100)} демо-TON`);
+      toast(`+${fmt(res.payout / 100)} TON`);
     } else {
       $('#aviMult').textContent = `${res.crash.toFixed(2)}×`;
       overlay.innerHTML = `<div class="avi-result red"><b>CRASH</b><span>${res.crash.toFixed(2)}×</span></div>`;
@@ -560,7 +557,7 @@ async function ladderPick(cell) {
   ladderUi = { done: true, bet: prev.bet, bombs: prev.bombs, step: 12, mult: res.mult, safeCells: res.safeCells, bombCells: [], text: `Все 12 этажей пройдены! Выигрыш: ${fmt(res.payout)} TON` };
   applyUser(res.user);
   renderLadder();
-  toast(`+${fmt(res.payout)} демо-TON`);
+  toast(`+${fmt(res.payout)} TON`);
 }
 
 async function ladderCash() {
@@ -570,7 +567,7 @@ async function ladderCash() {
   ladderUi = { done: true, bet: prev.bet, bombs: prev.bombs, step: prev.step, mult: res.mult, safeCells: prev.safeCells, bombCells: [], text: `Забрано: ${fmt(res.payout)} TON` };
   applyUser(res.user);
   renderLadder();
-  toast(`Забрано +${fmt(res.payout)} демо-TON`);
+  toast(`Забрано +${fmt(res.payout)} TON`);
 }
 
 /* Gift Arena */
@@ -582,7 +579,7 @@ async function spinArena() {
   orb?.classList.add('spin');
   deferUser(res.user);
   timers.push(setTimeout(() => {
-    if (msg) msg.textContent = res.won ? 'Ты выиграл демо-розыгрыш!' : 'Победил демо-игрок';
+    if (msg) msg.textContent = res.won ? 'Ты выиграл розыгрыш!' : 'Победил другой игрок';
     orb?.classList.remove('spin');
     settle();
     toast('Розыгрыш завершён');
@@ -659,7 +656,6 @@ document.addEventListener('click', (event) => {
       else toast('Скопируй ссылку вручную');
       break;
     }
-    case 'withdraw': toast(state.friends >= 5 ? 'Демо-вывод: реальные выплаты не подключены' : `Нужно ещё ${5 - state.friends} друзей`); break;
     default: break;
   }
 });
