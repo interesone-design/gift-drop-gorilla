@@ -1,1 +1,13 @@
-Place gift images here (PNG or WEBP, ideally 512x512). Example: rocket.webp. This demo currently uses emoji artwork.
+Картинки подарков
+=================
+Сервер сам подбирает файл для каждого подарка по его id, в таком порядке:
+  <id>.webp  →  <id>.png  →  <id>.jpg  →  <id>.svg
+
+Чтобы заменить иллюстрацию, положи сюда файл с нужным именем (лучше квадрат 512×512,
+прозрачный фон) и перезапусти сервер. Старый .svg можно не удалять — он станет запасным.
+
+id подарков: clover, balloon, teddy, gift, diamond, moon, rocket, ufo, crown, ring,
+             dragon, cosmos, gorilla
+
+Важно: официальные картинки подарков Telegram принадлежат Telegram и их авторам.
+Используй только те изображения, на которые у тебя есть права (свои или лицензионные).

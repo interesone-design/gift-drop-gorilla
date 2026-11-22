@@ -1,34 +1,72 @@
+require('dotenv').config();
+
+const crypto = require('crypto');
 const express = require('express');
 const path = require('path');
+const store = require('./src/store');
+const { securityHeaders } = require('./src/security');
+const { createApi } = require('./src/api');
+const { createAdmin } = require('./src/admin');
 
 const app = express();
 const PORT = Number(process.env.PORT) || 10000;
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const PUBLIC_URL = (process.env.PUBLIC_URL || '').replace(/\/+$/, '');
 const BOT_TOKEN = process.env.BOT_TOKEN;
-const BOT_WEBHOOK_SECRET = process.env.BOT_WEBHOOK_SECRET || '';
 const WEBHOOK_PATH = '/api/telegram/webhook';
+// Вебхук всегда защищён секретом: если BOT_WEBHOOK_SECRET не задан, он выводится из BOT_TOKEN.
+const BOT_WEBHOOK_SECRET = process.env.BOT_WEBHOOK_SECRET
+  || (BOT_TOKEN ? crypto.createHmac('sha256', BOT_TOKEN).update('gdg-webhook').digest('hex') : '');
+
+const parseBool = (value, fallback) => (value === undefined || value === '' ? fallback : /^(1|true|yes)$/i.test(value));
+const channelUrl = process.env.CHANNEL_URL || '';
+const config = {
+  botToken: BOT_TOKEN,
+  // Гостевой вход (без Telegram) по умолчанию включён только если бот не настроен — удобно для локальной разработки.
+  allowGuests: parseBool(process.env.ALLOW_GUESTS, !BOT_TOKEN),
+  botUsername: (process.env.BOT_USERNAME || '').replace(/^@/, ''),
+  channelId: process.env.CHANNEL_ID || '',
+  channelUrl: /^https:\/\/t\.me\//.test(channelUrl) ? channelUrl : ''
+};
+
+store.load();
 
 app.disable('x-powered-by');
-app.use(express.json({ limit: '64kb' }));
+app.set('trust proxy', Number(process.env.TRUST_PROXY ?? 1));
+app.use(securityHeaders);
+
+// Вебхук Telegram регистрируется раньше API-роутера; обработчик подставляется, когда бот готов.
+let webhookHandler = null;
+app.post(WEBHOOK_PATH, express.json({ limit: '256kb' }), (req, res, next) => {
+  if (!webhookHandler) return res.sendStatus(503);
+  return webhookHandler(req, res, next);
+});
+
+app.use(express.json({ limit: '16kb' }));
+
+app.get('/api/status', (_req, res) => {
+  res.json({ ok: true, app: 'Gift Drop Gorilla', mode: 'virtual', version: '5.0.0' });
+});
+
+app.use('/api', createApi({ getBot: () => bot, config }));
+app.use('/admin', createAdmin({ password: process.env.ADMIN_PASSWORD }));
 
 app.use(express.static(PUBLIC_DIR, {
   index: 'index.html',
+  dotfiles: 'ignore',
   maxAge: '1h',
   setHeaders(res, filePath) {
     if (filePath.endsWith('.html')) res.setHeader('Cache-Control', 'no-cache');
   }
 }));
 
-app.get('/api/status', (_req, res) => {
-  res.json({ ok: true, app: 'Gift Drop Gorilla', mode: 'demo', version: '4.0.0' });
-});
-
 app.get('*', (_req, res) => {
   res.sendFile(path.join(PUBLIC_DIR, 'index.html'));
 });
 
 app.use((err, _req, res, _next) => {
+  if (err && err.type === 'entity.parse.failed') return res.status(400).json({ ok: false, error: 'bad_json' });
+  if (err && err.type === 'entity.too.large') return res.status(413).json({ ok: false, error: 'too_large' });
   console.error('Server error:', err);
   res.status(500).json({ ok: false, error: 'internal_error' });
 });
@@ -63,7 +101,7 @@ function createBot() {
     }
     const keyboard = new InlineKeyboard().webApp('🎁 Открыть Gift Drop Gorilla', url);
     await ctx.reply(
-      'Добро пожаловать в Gift Drop Gorilla! Это демо-приложение с виртуальными монетами — без реальных ставок и выплат.',
+      'Добро пожаловать в Gift Drop Gorilla! Игровая валюта здесь виртуальная: без платежей и вывода.',
       { reply_markup: keyboard }
     );
   });
@@ -123,10 +161,9 @@ async function startBot() {
         const { webhookCallback } = require('grammy');
         await bot.api.setWebhook(`${PUBLIC_URL}${WEBHOOK_PATH}`, {
           drop_pending_updates: true,
-          ...(BOT_WEBHOOK_SECRET ? { secret_token: BOT_WEBHOOK_SECRET } : {})
+          secret_token: BOT_WEBHOOK_SECRET
         });
-        const options = BOT_WEBHOOK_SECRET ? { secretToken: BOT_WEBHOOK_SECRET } : undefined;
-        app.post(WEBHOOK_PATH, webhookCallback(bot, 'express', options));
+        webhookHandler = webhookCallback(bot, 'express', { secretToken: BOT_WEBHOOK_SECRET });
         webhookRegistered = true;
         console.log(`Telegram bot работает через webhook: ${PUBLIC_URL}${WEBHOOK_PATH}`);
         return;
@@ -149,6 +186,7 @@ startBot();
 
 async function shutdown() {
   clearTimeout(botTimer);
+  try { store.flush(); } catch (err) { console.error('flush:', err.message); }
   try { if (bot) await bot.stop(); } catch (err) { /* бот мог не успеть стартовать */ }
   server.close(() => process.exit(0));
   setTimeout(() => process.exit(0), 3000).unref();

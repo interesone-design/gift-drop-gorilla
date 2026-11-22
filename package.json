@@ -1,12 +1,13 @@
 {
   "name": "gift-drop-gorilla",
-  "version": "3.0.0",
+  "version": "5.0.0",
   "description": "Gift Drop Gorilla — Telegram Mini App demo arcade",
   "main": "server.js",
   "private": true,
   "scripts": {
     "start": "node server.js",
-    "dev": "node server.js"
+    "dev": "node server.js",
+    "test": "node --test \"test/*.test.js\""
   },
   "engines": {
     "node": ">=18"
