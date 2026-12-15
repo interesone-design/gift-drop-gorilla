@@ -7,6 +7,7 @@ const store = require('./src/store');
 const { securityHeaders } = require('./src/security');
 const { createApi } = require('./src/api');
 const { createAdmin } = require('./src/admin');
+const { REF_RE } = require('./src/game');
 
 const app = express();
 const PORT = Number(process.env.PORT) || 10000;
@@ -99,7 +100,10 @@ function createBot() {
     if (!url || !url.startsWith('https://')) {
       return ctx.reply('PUBLIC_URL не настроен. Добавь https-адрес приложения в переменные окружения.');
     }
-    const keyboard = new InlineKeyboard().webApp('🎁 Открыть Gift Drop Gorilla', url);
+    // Запуск через t.me/<bot>?start=<код>: кнопка web_app не передаёт start_param, поэтому кладём код в URL.
+    const payload = String(ctx.match || '').trim().toUpperCase();
+    const target = REF_RE.test(payload) ? `${url}${url.includes('?') ? '&' : '?'}ref=${payload}` : url;
+    const keyboard = new InlineKeyboard().webApp('🎁 Открыть Gift Drop Gorilla', target);
     await ctx.reply(
       'Добро пожаловать в Gift Drop Gorilla! Игровая валюта здесь виртуальная: без платежей и вывода.',
       { reply_markup: keyboard }

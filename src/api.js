@@ -10,7 +10,8 @@ const { signToken, verifyToken, verifyInitData, createLimiter } = require('./sec
 const TG_TOKEN_TTL = 12 * 3600 * 1000;
 const GUEST_TOKEN_TTL = 90 * 24 * 3600 * 1000;
 const MAX_REFERRAL_REWARDS = 50;
-const REF_RE = /^GDG-[0-9A-F]{8}$/;
+const REFERRAL_REWARD = 100;   // в «центах» (100 = 1 TON), как и весь баланс
+const REF_RE = game.REF_RE;
 
 function createApi({ getBot, config }) {
   const router = express.Router();
@@ -49,15 +50,20 @@ function createApi({ getBot, config }) {
     return Object.values(store.get().users).find((u) => u.ref === code) || null;
   }
 
-  function applyReferral(user, startParam) {
-    if (!REF_RE.test(startParam || '')) return;
-    const referrer = findByRef(startParam);
-    if (!referrer || referrer.id === user.id) return;
+  // Реферал засчитывается ТОЛЬКО при создании нового аккаунта, поэтому один игрок не может быть приглашён дважды,
+  // а уже существующие игроки награду не приносят. Возвращает true, если пригласившему начислена награда.
+  function applyReferral(user, rawParam) {
+    const code = typeof rawParam === 'string' ? rawParam.trim().toUpperCase() : '';
+    if (!REF_RE.test(code)) return false;
+    const referrer = findByRef(code);
+    if (!referrer || referrer.id === user.id || user.referredBy) return false;
     user.referredBy = referrer.id;
-    if (referrer.friends < MAX_REFERRAL_REWARDS) {
-      referrer.friends += 1;
-      referrer.coins += 100;
-    }
+    if (referrer.friends >= MAX_REFERRAL_REWARDS) return false;
+    referrer.friends += 1;
+    referrer.coins += REFERRAL_REWARD;
+    user.refRewarded = true;
+    store.audit('system', 'referral', { inviter: referrer.id, invited: user.id });
+    return true;
   }
 
   router.post('/auth', authLimiter, (req, res) => {
@@ -70,14 +76,24 @@ function createApi({ getBot, config }) {
       if (!config.botToken) return res.status(503).json({ ok: false, error: 'telegram_not_configured' });
       const verified = verifyInitData(body.initData, config.botToken);
       if (!verified) return res.status(401).json({ ok: false, error: 'bad_init_data' });
+      // Telegram ID берётся только из проверенного initData, ничего от клиента напрямую не принимается.
       const id = `tg:${verified.user.id}`;
-      user = db.users[id];
+      const name = [verified.user.first_name, verified.user.last_name].filter(Boolean).join(' ');
+      user = Object.prototype.hasOwnProperty.call(db.users, id) ? db.users[id] : null;
       if (!user) {
-        const name = [verified.user.first_name, verified.user.last_name].filter(Boolean).join(' ');
-        user = game.newUser(id, { name, username: verified.user.username });
+        const taken = { has: (code) => Boolean(findByRef(code)) };
+        user = game.newUser(id, { name, username: verified.user.username, ref: game.generateRef(taken) });
         db.users[id] = user;
-        applyReferral(user, verified.startParam);
-        store.audit('system', 'user_created', { id });
+        // start_param из подписанного initData; запасной вариант — ref из URL (запуск через кнопку бота /start <код>)
+        const rewarded = applyReferral(user, verified.startParam || body.ref);
+        store.audit('system', 'user_created', { id, referred: Boolean(user.referredBy), rewarded });
+        user.lastSeen = Date.now();
+        store.saveNow();   // новый аккаунт и награда попадают на диск сразу, не ждём отложенной записи
+      } else {
+        // Существующий аккаунт: ничего не создаём и не сбрасываем, только освежаем имя.
+        if (name && user.name !== name.slice(0, 64)) user.name = name.slice(0, 64);
+        const handle = String(verified.user.username || '').slice(0, 64);
+        if (user.username !== handle) user.username = handle;
       }
     } else if (body.guest === true && config.allowGuests) {
       return guestLimiter(req, res, () => {
