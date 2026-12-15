@@ -65,6 +65,17 @@ function findItem(user, itemUid) {
 }
 
 /* ---------- Новый пользователь ---------- */
+const REF_RE = /^GDG-[0-9A-F]{8}$/;
+
+// Уникальный реферальный код: `taken` — любой объект с методом has(code).
+function generateRef(taken) {
+  for (let i = 0; i < 50; i += 1) {
+    const code = `GDG-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
+    if (!taken || !taken.has(code)) return code;
+  }
+  throw new Error('не удалось сгенерировать уникальный реферальный код');
+}
+
 function newUser(id, profile = {}) {
   const now = Date.now();
   return {
@@ -76,7 +87,7 @@ function newUser(id, profile = {}) {
     stats: { cases: 0, games: 0 },
     tasks: {},
     friends: 0,
-    ref: `GDG-${crypto.randomBytes(4).toString('hex').toUpperCase()}`,
+    ref: profile.ref || generateRef(),
     referredBy: null,
     weekly: { lastClaimAt: 0, streak: 0 },
     promos: {},
@@ -325,7 +336,7 @@ function publicUser(user, settings, now = Date.now()) {
 
 module.exports = {
   GameError, MIN_BET, MAX_BET, WEEK_MS, PROMO_RE, gifts,
-  newUser, openCase, sellItem, upgrade, upgradeChance, aviator,
+  REF_RE, generateRef, newUser, openCase, sellItem, upgrade, upgradeChance, aviator,
   ladderStart, ladderPick, ladderCash, ladderMult, arena,
   claimTask, claimWeekly, weeklyStatus, redeemPromo, normalizePromo,
   addItem, publicUser, cents

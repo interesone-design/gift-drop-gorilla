@@ -82,7 +82,9 @@ async function request(path, body, useToken = true) {
 async function authenticate() {
   const initData = tg && tg.initData;
   if (initData) {
-    const data = await request('/auth', { initData }, false);
+    // ref из URL — запасной путь для запуска через /start <код>; сервер всё равно решает сам и только для новых игроков
+    const ref = new URLSearchParams(location.search).get('ref') || '';
+    const data = await request('/auth', ref ? { initData, ref } : { initData }, false);
     token = data.token;
     return data.user;
   }
